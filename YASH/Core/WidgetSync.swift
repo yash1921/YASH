@@ -13,9 +13,9 @@ enum WidgetSync {
             updated: today,
             lastOpened: opened ? today : previous?.lastOpened,
             streak: HabitLogic.overallStreak(doneSets: good.map { $0.doneDays }, today: today),
-            habits: planned.map { .init(id: $0.id.uuidString, title: $0.name, done: $0.isDone(day)) },
+            habits: planned.map { .init(id: $0.id.uuidString, title: $0.name, done: $0.isDone(day), slot: $0.slotRaw) },
             tasks: tasks.filter { HabitLogic.startOfDay($0.day) == day }.sorted { $0.order < $1.order }
-                .map { .init(id: $0.id.uuidString, title: $0.title, done: $0.done) })
+                .map { .init(id: $0.id.uuidString, title: $0.title, done: $0.done, minutes: $0.remindMinutes) })
         guard snap != previous.map({ var s = $0; s.updated = today; s.lastOpened = opened ? today : s.lastOpened; return s }) else { return }
         snap.save()
         WidgetCenter.shared.reloadAllTimelines()

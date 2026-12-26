@@ -11,6 +11,9 @@ struct YASHApp: App {
         WindowGroup {
             ZStack {
                 HomeView().id(palette)
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-debug-widget") { WidgetPreviewDebug().zIndex(3) }
+                #endif
                 if showSplash {
                     SplashView { withAnimation(.easeInOut(duration: 0.45)) { showSplash = false; showRitual = true } }
                         .transition(.opacity).zIndex(1)
