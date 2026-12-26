@@ -101,8 +101,13 @@ struct HomeView: View {
                 if ProcessInfo.processInfo.arguments.contains("-debug-roadmap") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { let r = (try? context.fetch(FetchDescriptor<Roadmap>())) ?? []; debugRoadmap = r.first } }
                 #endif
                 Reminders.refresh(context)
+                syncWidget()
             }
-            .onChange(of: scenePhase) { _, p in if p == .active { Reminders.refresh(context) } }
+            .onChange(of: scenePhase) { _, p in
+                if p == .active { Reminders.refresh(context) }
+                syncWidget()
+            }
+            .onChange(of: widgetSignature) { _, _ in syncWidget() }
         }
     }
 
@@ -259,6 +264,13 @@ struct HomeView: View {
     }
 
     /// The line under "Day streak" follows the tab you are on: habits, today's tasks, bad habits, or saved links.
+    /// Changes whenever something the widget shows changes (habit ticks, tasks added, ticked or removed).
+    private var widgetSignature: [Int] {
+        [habits.count, habits.reduce(0) { $0 + ($1.logs?.count ?? 0) }, dayTasks.count, dayTasks.filter(\.done).count]
+    }
+
+    private func syncWidget() { WidgetSync.refresh(habits: habits, tasks: dayTasks) }
+
     private func streakLine(_ m: (text: String, symbol: String)?) -> (text: String, symbol: String)? {
         switch tab {
         case .tasks:

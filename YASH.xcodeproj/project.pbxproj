@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXContainerItemProxy section */
+		4B000000000000000000004A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4B0000000000000000000014 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B0000000000000000000040;
+			remoteInfo = YASHWidgets;
+		};
 		4B000000000000000000001E /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 4B0000000000000000000014 /* Project object */;
@@ -16,10 +23,18 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXBuildFile section */
+		4B0000000000000000000048 /* YASHWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4B0000000000000000000041 /* YASHWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		4B0000000000000000000003 /* YASH.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = YASH.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4B0000000000000000000004 /* YASHTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = YASHTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4B0000000000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4B0000000000000000000041 /* YASHWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = YASHWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		4B000000000000000000004E /* WidgetInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = WidgetInfo.plist; sourceTree = "<group>"; };
+		4B000000000000000000004F /* YASH.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YASH.entitlements; sourceTree = "<group>"; };
+		4B0000000000000000000050 /* YASHWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = YASHWidgets.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -31,6 +46,16 @@
 		4B0000000000000000000007 /* YASHTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = YASHTests;
+			sourceTree = "<group>";
+		};
+		4B0000000000000000000042 /* YASHWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = YASHWidgets;
+			sourceTree = "<group>";
+		};
+		4B0000000000000000000043 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -50,6 +75,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4B0000000000000000000045 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -58,6 +90,8 @@
 			children = (
 				4B0000000000000000000006 /* YASH */,
 				4B0000000000000000000007 /* YASHTests */,
+				4B0000000000000000000042 /* YASHWidgets */,
+				4B0000000000000000000043 /* Shared */,
 				4B000000000000000000000B /* Config */,
 				4B000000000000000000000C /* Products */,
 			);
@@ -67,6 +101,9 @@
 			isa = PBXGroup;
 			children = (
 				4B0000000000000000000005 /* Info.plist */,
+				4B000000000000000000004E /* WidgetInfo.plist */,
+				4B000000000000000000004F /* YASH.entitlements */,
+				4B0000000000000000000050 /* YASHWidgets.entitlements */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -76,6 +113,7 @@
 			children = (
 				4B0000000000000000000003 /* YASH.app */,
 				4B0000000000000000000004 /* YASHTests.xctest */,
+				4B0000000000000000000041 /* YASHWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -90,13 +128,16 @@
 				4B000000000000000000000E /* Sources */,
 				4B0000000000000000000008 /* Frameworks */,
 				4B000000000000000000000F /* Resources */,
+				4B0000000000000000000047 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				4B0000000000000000000049 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				4B0000000000000000000006 /* YASH */,
+				4B0000000000000000000043 /* Shared */,
 			);
 			name = YASH;
 			packageProductDependencies = (
@@ -128,6 +169,29 @@
 			productReference = 4B0000000000000000000004 /* YASHTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		4B0000000000000000000040 /* YASHWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B000000000000000000004B /* Build configuration list for PBXNativeTarget "YASHWidgets" */;
+			buildPhases = (
+				4B0000000000000000000044 /* Sources */,
+				4B0000000000000000000045 /* Frameworks */,
+				4B0000000000000000000046 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4B0000000000000000000042 /* YASHWidgets */,
+				4B0000000000000000000043 /* Shared */,
+			);
+			name = YASHWidgets;
+			packageProductDependencies = (
+			);
+			productName = YASHWidgets;
+			productReference = 4B0000000000000000000041 /* YASHWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -139,6 +203,9 @@
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
 					4B0000000000000000000001 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					4B0000000000000000000040 = {
 						CreatedOnToolsVersion = 26.0;
 					};
 					4B0000000000000000000002 = {
@@ -163,9 +230,24 @@
 			targets = (
 				4B0000000000000000000001 /* YASH */,
 				4B0000000000000000000002 /* YASHTests */,
+				4B0000000000000000000040 /* YASHWidgets */,
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4B0000000000000000000047 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4B0000000000000000000048 /* YASHWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXResourcesBuildPhase section */
 		4B000000000000000000000F /* Resources */ = {
@@ -176,6 +258,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		4B0000000000000000000012 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4B0000000000000000000046 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -199,6 +288,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4B0000000000000000000044 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -206,6 +302,11 @@
 			isa = PBXTargetDependency;
 			target = 4B0000000000000000000001 /* YASH */;
 			targetProxy = 4B000000000000000000001E /* PBXContainerItemProxy */;
+		};
+		4B0000000000000000000049 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4B0000000000000000000040 /* YASHWidgets */;
+			targetProxy = 4B000000000000000000004A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -259,6 +360,7 @@
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Purple AppIcon-Blue AppIcon-Teal AppIcon-Green AppIcon-Orange AppIcon-Pink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/YASH.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KKML8K9D7Y;
@@ -295,6 +397,7 @@
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Purple AppIcon-Blue AppIcon-Teal AppIcon-Green AppIcon-Orange AppIcon-Pink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/YASH.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KKML8K9D7Y;
@@ -373,6 +476,58 @@
 			};
 			name = Release;
 		};
+		4B000000000000000000004C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/YASHWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KKML8K9D7Y;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/WidgetInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "YASH Widget";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yashrawat.yash.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4B000000000000000000004D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/YASHWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = KKML8K9D7Y;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/WidgetInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "YASH Widget";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yashrawat.yash.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -399,6 +554,15 @@
 			buildConfigurations = (
 				4B0000000000000000000028 /* Debug */,
 				4B0000000000000000000029 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4B000000000000000000004B /* Build configuration list for PBXNativeTarget "YASHWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B000000000000000000004C /* Debug */,
+				4B000000000000000000004D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
