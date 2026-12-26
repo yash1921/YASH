@@ -13,9 +13,12 @@ struct WidgetSnapshot: Codable, Equatable {
     static let fileName = "widget-snapshot.json"
 
     var updated: Date
+    var lastOpened: Date? = nil   // when the app was last opened; drives the "open YASH" nudge
     var streak: Int
     var habits: [Item]      // good habits planned today
     var tasks: [Item]       // today's tasks
+
+    var openedToday: Bool { lastOpened.map { Calendar.current.isDateInToday($0) } ?? false }
 
     var habitsDone: Int { habits.filter(\.done).count }
     var tasksDone: Int { tasks.filter(\.done).count }

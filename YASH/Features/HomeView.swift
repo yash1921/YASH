@@ -269,7 +269,7 @@ struct HomeView: View {
         [habits.count, habits.reduce(0) { $0 + ($1.logs?.count ?? 0) }, dayTasks.count, dayTasks.filter(\.done).count]
     }
 
-    private func syncWidget() { WidgetSync.refresh(habits: habits, tasks: dayTasks) }
+    private func syncWidget() { WidgetSync.refresh(habits: habits, tasks: dayTasks, opened: scenePhase == .active) }
 
     private func streakLine(_ m: (text: String, symbol: String)?) -> (text: String, symbol: String)? {
         switch tab {
