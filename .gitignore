@@ -1,0 +1,9 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+.vercel/
+# Reference illustration of unknown origin, unused in the app
+YASH/Resources/Assets.xcassets/YashArtBase.imageset/
+YASH/Resources/Assets.xcassets/YashArtDog.imageset/

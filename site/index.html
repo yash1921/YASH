@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YASH – habits, tasks and roadmaps for iOS</title>
+<style>
+:root{--bg:#c24233;--deep:#8f2c22}
+*{box-sizing:border-box}body{margin:0;font-family:"Avenir Next",system-ui,sans-serif;background:var(--bg);color:#fff}
+header{text-align:center;padding:72px 20px 32px}h1{font-size:64px;margin:0;font-weight:800;letter-spacing:-1px}
+header p{font-size:20px;opacity:.9;max-width:560px;margin:12px auto}
+.btn{display:inline-block;margin:8px;padding:12px 22px;border-radius:999px;background:#fff;color:var(--bg);font-weight:700;text-decoration:none}
+.btn.o{background:transparent;color:#fff;border:1.5px solid #fff}
+.note{max-width:560px;margin:18px auto 0;font-size:14px;opacity:.8}
+.shots{display:flex;gap:20px;overflow-x:auto;padding:24px 28px 40px;scroll-snap-type:x mandatory}
+.shots figure{margin:0;flex:0 0 250px;scroll-snap-align:center;text-align:center}
+.shots img{width:100%;border-radius:28px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+figcaption{margin-top:10px;font-weight:600}
+section{max-width:760px;margin:0 auto;padding:20px 24px 60px}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+li{background:rgba(0,0,0,.24);border-radius:18px;padding:16px 18px}li b{display:block;margin-bottom:4px}
+footer{text-align:center;padding:30px;opacity:.75;font-size:14px}a{color:#fff}
+</style></head><body>
+<header><h1>YASH</h1>
+<p>A calm, colourful iOS app for habits, tasks, roadmaps and saved links, with a morning ritual to start the day.</p>
+<a class="btn" href="https://github.com/yash1921/YASH">View the code</a>
+<p class="note">This page is a visual showcase. YASH is a native iPhone app (SwiftUI, SwiftData), so it can't run in a browser. Screenshots use sample data. To try it, open the project in Xcode and run it in a simulator.</p></header>
+<div class="shots">
+<figure><img src="1-habits.png" alt="Habits"><figcaption>Habits</figcaption></figure>
+<figure><img src="2-tasks.png" alt="Tasks"><figcaption>Tasks</figcaption></figure>
+<figure><img src="3-week.png" alt="Week board"><figcaption>Week board</figcaption></figure>
+<figure><img src="4-roadmaps.png" alt="Roadmaps"><figcaption>Roadmaps</figcaption></figure>
+<figure><img src="5-roadmap.png" alt="Roadmap detail"><figcaption>Roadmap detail</figcaption></figure>
+<figure><img src="7-ritual.png" alt="Morning ritual"><figcaption>Morning ritual</figcaption></figure>
+<figure><img src="6-menu.png" alt="Menu"><figcaption>Menu</figcaption></figure>
+<figure><img src="8-fireflies.png" alt="Fireflies"><figcaption>Fireflies</figcaption></figure>
+</div>
+<section><ul>
+<li><b>Habits</b>Good and bad habits, streaks, heatmap, per-day plans, reminders.</li>
+<li><b>Tasks</b>Today, Tomorrow and a Week board. Add by voice.</li>
+<li><b>Roadmaps</b>Paste a ChatGPT roadmap; steps keep their links.</li>
+<li><b>Morning ritual</b>Five editable steps to start the day.</li>
+<li><b>Ambience</b>Snow, rain, heat or fireflies.</li>
+<li><b>Private</b>Data stays on your device.</li></ul></section>
+<footer>Built with SwiftUI · <a href="https://github.com/yash1921/YASH">Source on GitHub</a></footer>
+</body></html>
