@@ -19,7 +19,7 @@ struct WidgetPreviewDebug: View {
         let size = f == .systemSmall ? CGSize(width: 158, height: 158) : CGSize(width: 338, height: 158)
         return YASHWidgetView(entry: Entry(date: Date(), snap: snap), familyOverride: f)
             .padding(16).frame(width: size.width, height: size.height)
-            .background(Background(strong: snap.lastOpened == nil))
+            .background(Background(date: Date()))
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }

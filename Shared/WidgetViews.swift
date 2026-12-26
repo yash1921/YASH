@@ -18,8 +18,10 @@ struct Provider: TimelineProvider {
         // One entry now, one at each coming half hour: "NOW" changes as timed tasks come due,
         // the nudge wording changes through the day, and a stale "today" never lingers after midnight.
         var dates = [now]
-        var t = cal.nextDate(after: now, matching: DateComponents(minute: 0), matchingPolicy: .nextTime) ?? now.addingTimeInterval(3600)
-        for _ in 0..<48 { dates.append(t); t = t.addingTimeInterval(1800) }
+        // Every 5 minutes for the next 3 hours (the snow drifts to new places each time), then every half hour.
+        var t = now.addingTimeInterval(300)
+        for i in 0..<36 { dates.append(t); t = t.addingTimeInterval(i < 35 ? 300 : 1800) }
+        for _ in 0..<42 { dates.append(t); t = t.addingTimeInterval(1800) }
         // plus the exact minute of each timed task
         for task in snap.tasks where !task.done {
             if let m = task.minutes, let d = cal.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: now), d > now { dates.append(d) }
@@ -28,8 +30,8 @@ struct Provider: TimelineProvider {
     }
 }
 
-private let brand = Color(red: 0.30, green: 0.27, blue: 0.80)     // indigo
-private let deep = Color(red: 0.40, green: 0.12, blue: 0.55)      // violet
+private let brand = Color(red: 0.76, green: 0.26, blue: 0.20)     // the app's red
+private let deep = brand
 private let yellow = Color(red: 1.0, green: 0.85, blue: 0.30)
 private let orange = Color(red: 1.0, green: 0.60, blue: 0.20)
 
@@ -64,7 +66,7 @@ struct YASHWidgetView: View {
         Group { if needsOpen { nudgeView } else { dayView } }
             .foregroundStyle(.white)
             .widgetURL(URL(string: "yash://open"))
-            .containerBackground(for: .widget) { Background(strong: needsOpen) }
+            .containerBackground(for: .widget) { Background(date: entry.date) }
     }
 
     // MARK: Nudge: "you haven't opened YASH yet"
@@ -213,13 +215,35 @@ struct YASHWidgetView: View {
     }
 }
 
+/// The app's red with snow on it. A widget cannot animate on its own, so each timeline entry
+/// draws the flakes somewhere new, and they drift as the entries change.
 struct Background: View {
-    var strong: Bool
+    var date: Date
     var body: some View {
+        let seed = UInt64(max(0, date.timeIntervalSince1970 / 300))
         ZStack {
-            LinearGradient(colors: strong ? [Color(red: 0.97, green: 0.34, blue: 0.52), Color(red: 0.50, green: 0.20, blue: 0.85)] : [Color(red: 0.24, green: 0.30, blue: 0.86), Color(red: 0.08, green: 0.55, blue: 0.70)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-            RadialGradient(colors: [.white.opacity(0.16), .clear], center: .topTrailing, startRadius: 0, endRadius: 170)
+            brand
+            GeometryReader { geo in
+                ForEach(0..<26, id: \.self) { i in
+                    let r = Self.rand(seed, i)
+                    let size = 1.8 + r.2 * 3.6
+                    Circle().fill(.white.opacity(0.25 + 0.55 * r.2))
+                        .frame(width: size, height: size)
+                        .shadow(color: .white.opacity(0.6), radius: size > 3.5 ? 2 : 0)
+                        .position(x: r.0 * geo.size.width, y: r.1 * geo.size.height)
+                }
+            }
         }
+    }
+    /// Small repeatable pseudo-random numbers (0...1) from a seed and a flake number.
+    static func rand(_ seed: UInt64, _ i: Int) -> (Double, Double, Double) {
+        func h(_ x: UInt64) -> Double {
+            var z = x &+ 0x9E3779B97F4A7C15
+            z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
+            z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+            return Double((z ^ (z >> 31)) % 10_000) / 10_000
+        }
+        let k = seed &* 1315423911 &+ UInt64(i) &* 2654435761
+        return (h(k), h(k &+ 1), h(k &+ 2))
     }
 }
