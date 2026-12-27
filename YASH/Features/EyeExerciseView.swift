@@ -73,7 +73,7 @@ struct EyeExerciseView: View {
         .sheet(isPresented: $showList) {
             VStack(spacing: 12) {
                 Text("All seven exercises").font(Theme.font(22, .heavy)).foregroundStyle(.white).padding(.top, 22)
-                GuideList(items: guideItems, current: step) { i in showList = false; go(to: i) }.padding(.horizontal, 16)
+                GuideList(items: guideItems, current: step, plain: true) { i in showList = false; go(to: i) }.padding(.horizontal, 16)
                 Spacer(minLength: 0)
             }
             .presentationDetents([.large]).presentationBackground(Theme.red)
@@ -108,20 +108,17 @@ struct EyeExerciseView: View {
 
     private var intro: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                EyePair(offset: .zero, openness: 1, converge: 0, glow: 0).scaleEffect(0.8).frame(height: 70)
-                VStack(spacing: 6) {
-                    Text("Rest your eyes").font(Theme.font(32, .heavy)).foregroundStyle(.white)
-                    Text("About 5 minutes, seven short exercises. Keep your head still and move only your eyes. Tap one to start from it.")
-                        .font(Theme.font(15, .medium)).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
-                }
-                GuideList(items: guideItems, current: nil) { go(to: $0) }
-                Text("Stop if anything hurts or makes you dizzy. These are gentle relaxation exercises, not medical advice.")
-                    .font(Theme.font(12, .medium)).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
-            }
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Rest your eyes.").font(Theme.font(38, .heavy)).foregroundStyle(.white)
+                    Text("Five minutes, seven small things. Sit back, keep your head still, and let only your eyes move. Tap any line to begin from there.")
+                        .font(Theme.font(16, .medium)).foregroundStyle(.white.opacity(0.85)).lineSpacing(3)
+                }.padding(.top, 14)
+                GuideList(items: guideItems, current: nil, plain: true) { go(to: $0) }
+            }.frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .bottom) { bigButton("Start from the beginning") { go(to: 0) }.padding(.top, 6) }
+        .safeAreaInset(edge: .bottom) { bigButton("Start") { go(to: 0) }.padding(.top, 6) }
     }
 
     private var session: some View {

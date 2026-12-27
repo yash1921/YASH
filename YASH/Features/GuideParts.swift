@@ -6,9 +6,35 @@ struct GuideItem { var symbol: String; var title: String; var gist: String; var 
 struct GuideList: View {
     var items: [GuideItem]
     var current: Int?
+    var plain = false                 // a quiet numbered list instead of cards
     var pick: (Int) -> Void
 
     var body: some View {
+        if plain { plainList } else { cards }
+    }
+
+    private var plainList: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.offset) { i, e in
+                let on = current == i
+                Button { Haptic.tap(); pick(i) } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        Text(String(format: "%02d", i + 1)).font(Theme.font(14, .semibold)).foregroundStyle(.white.opacity(0.5)).frame(width: 24, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(e.title).font(Theme.font(18, .bold)).foregroundStyle(on ? Color(hex: 0xFFD84D) : .white)
+                            Text(e.gist).font(Theme.font(14, .medium)).foregroundStyle(.white.opacity(0.7))
+                        }
+                        Spacer(minLength: 8)
+                        Text("\(Int(e.seconds))s").font(Theme.font(14, .semibold)).foregroundStyle(.white.opacity(0.55))
+                    }
+                    .padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                }.buttonStyle(.plain)
+                if i < items.count - 1 { Rectangle().fill(.white.opacity(0.16)).frame(height: 1) }
+            }
+        }
+    }
+
+    private var cards: some View {
         VStack(spacing: 8) {
             ForEach(Array(items.enumerated()), id: \.offset) { i, e in
                 let on = current == i

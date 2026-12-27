@@ -62,7 +62,7 @@ struct ScalpMassageView: View {
         .sheet(isPresented: $showList) {
             VStack(spacing: 12) {
                 Text("All eight steps").font(Theme.font(22, .heavy)).foregroundStyle(.white).padding(.top, 22)
-                GuideList(items: items, current: step) { showList = false; go($0) }.padding(.horizontal, 16)
+                GuideList(items: items, current: step, plain: true) { showList = false; go($0) }.padding(.horizontal, 16)
                 Spacer(minLength: 0)
             }
             .presentationDetents([.large]).presentationBackground(Theme.red)
@@ -91,20 +91,17 @@ struct ScalpMassageView: View {
 
     private var intro: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                HeadView(step: nil, t: 0).frame(height: 150)
-                VStack(spacing: 6) {
-                    Text("Scalp massage").font(Theme.font(32, .heavy)).foregroundStyle(.white)
-                    Text("About 5 minutes, sitting on your bed. Use your fingertips, not your nails. Light to medium pressure. Tap a step to start from it.")
-                        .font(Theme.font(15, .medium)).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
-                }
-                GuideList(items: items, current: nil) { go($0) }
-                Text("A gentle massage can relax you and feel good. It is not a proven cure for hair fall. If you are losing a lot of hair, see a doctor or dermatologist about the cause. Stop if it hurts.")
-                    .font(Theme.font(12, .medium)).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
-            }
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Scalp massage.").font(Theme.font(38, .heavy)).foregroundStyle(.white)
+                    Text("Five minutes, sitting on your bed. Fingertips, never nails, with a light to medium touch. Tap any line to begin from there.")
+                        .font(Theme.font(16, .medium)).foregroundStyle(.white.opacity(0.85)).lineSpacing(3)
+                }.padding(.top, 14)
+                GuideList(items: items, current: nil, plain: true) { go($0) }
+            }.frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .bottom) { bigButton("Start from the beginning") { go(0) }.padding(.top, 6) }
+        .safeAreaInset(edge: .bottom) { bigButton("Start") { go(0) }.padding(.top, 6) }
     }
 
     private var session: some View {
@@ -192,29 +189,14 @@ private struct HeadView: View {
 
     var body: some View {
         GeometryReader { g in
-            let R = min(g.size.width * 0.34, g.size.height * 0.40)
-            let c = CGPoint(x: g.size.width / 2, y: g.size.height / 2 + 6)
+            let R = min(g.size.width * 0.30, g.size.height * 0.30)
+            let c = CGPoint(x: g.size.width / 2, y: g.size.height * 0.45)
             let pt: (CGPoint) -> CGPoint = { CGPoint(x: c.x + $0.x * R, y: c.y + $0.y * R) }
             let glow = breatheGlow
             ZStack {
-                // ears and nose, so you know which way the head faces
-                ForEach([-1.0, 1.0], id: \.self) { side in
-                    Capsule().fill(.white.opacity(0.14)).overlay(Capsule().stroke(.white.opacity(0.5), lineWidth: 2))
-                        .frame(width: R * 0.16, height: R * 0.36).position(x: c.x + side * R * 1.04, y: c.y)
-                }
-                Path { p in
-                    p.move(to: CGPoint(x: c.x - R * 0.13, y: c.y - R * 0.98)); p.addLine(to: CGPoint(x: c.x, y: c.y - R * 1.2)); p.addLine(to: CGPoint(x: c.x + R * 0.13, y: c.y - R * 0.98))
-                }.stroke(.white.opacity(0.6), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                Circle().fill(RadialGradient(colors: [.white.opacity(0.22 + 0.18 * glow), .white.opacity(0.07)], center: .center, startRadius: 0, endRadius: R))
-                    .overlay(Circle().stroke(.white.opacity(0.65), lineWidth: 2.5)).frame(width: R * 2, height: R * 2).position(c)
-                // hair flow lines from the crown
-                ForEach(0..<14, id: \.self) { i in
-                    let a = Double(i) / 14 * 2 * Double.pi
-                    Path { p in p.move(to: CGPoint(x: c.x + cos(a) * R * 0.22, y: c.y + sin(a) * R * 0.22)); p.addLine(to: CGPoint(x: c.x + cos(a) * R * 0.92, y: c.y + sin(a) * R * 0.92)) }
-                        .stroke(.white.opacity(0.10), lineWidth: 1.5)
-                }
-                Text("FRONT").font(Theme.font(10, .heavy)).tracking(1.5).foregroundStyle(.white.opacity(0.65)).position(x: c.x, y: c.y - R * 1.32)
-                Text("BACK").font(Theme.font(10, .heavy)).tracking(1.5).foregroundStyle(.white.opacity(0.65)).position(x: c.x, y: c.y + R * 1.22)
+                HeadBase(glow: glow).frame(width: g.size.width, height: g.size.height)
+                Text("FRONT").font(Theme.font(10, .heavy)).tracking(1.5).foregroundStyle(.white.opacity(0.65)).position(x: c.x - R * 0.62, y: c.y - R * 1.3)
+                Text("BACK").font(Theme.font(10, .heavy)).tracking(1.5).foregroundStyle(.white.opacity(0.65)).position(x: c.x, y: c.y + R * 1.16)
                 if let s = step, case .breathe = s.motion {
                     Image(systemName: "hands.sparkles.fill").font(.system(size: R * 0.7)).foregroundStyle(Color(hex: 0xFFB070)).scaleEffect(0.9 + 0.15 * glow).position(c)
                 }
@@ -227,6 +209,63 @@ private struct HeadView: View {
                             .frame(width: 16 * d.1, height: 16 * d.1).shadow(color: Color(hex: 0xFFD84D).opacity(0.85), radius: 8)
                     }.position(q)
                 }
+            }
+        }
+    }
+}
+
+
+private func hr(_ i: Int, _ k: Int) -> Double { let v = sin(Double(i * 127 + k * 311)) * 43758.5453; return v - v.rounded(.down) }
+
+/// The head seen from above, drawn with real colour: dark hair swirling from the crown, a sliver of forehead, the nose, ears and shoulders.
+private struct HeadBase: View {
+    var glow: Double
+    var body: some View {
+        Canvas { ctx, size in
+            let R = min(size.width * 0.30, size.height * 0.30)
+            let c = CGPoint(x: size.width / 2, y: size.height * 0.45)
+            let skin = Color(hex: 0xC98F63), skinDeep = Color(hex: 0x9C6642)
+            // shoulders in a cream shirt
+            var sh = Path()
+            sh.move(to: CGPoint(x: c.x - R * 2.4, y: size.height + 20))
+            sh.addCurve(to: CGPoint(x: c.x - R * 1.15, y: c.y + R * 1.38), control1: CGPoint(x: c.x - R * 2.4, y: c.y + R * 1.7), control2: CGPoint(x: c.x - R * 1.8, y: c.y + R * 1.4))
+            sh.addQuadCurve(to: CGPoint(x: c.x + R * 1.15, y: c.y + R * 1.38), control: CGPoint(x: c.x, y: c.y + R * 1.12))
+            sh.addCurve(to: CGPoint(x: c.x + R * 2.4, y: size.height + 20), control1: CGPoint(x: c.x + R * 1.8, y: c.y + R * 1.4), control2: CGPoint(x: c.x + R * 2.4, y: c.y + R * 1.7))
+            sh.closeSubpath()
+            ctx.fill(sh, with: .linearGradient(Gradient(colors: [Color(hex: 0xEDE6DA), Color(hex: 0xB9AFA0)]), startPoint: CGPoint(x: c.x, y: c.y + R * 1.2), endPoint: CGPoint(x: c.x, y: size.height)))
+            // ears
+            for side in [-1.0, 1.0] {
+                let r = CGRect(x: c.x + side * R * 1.0 - R * 0.11, y: c.y - R * 0.2, width: R * 0.22, height: R * 0.46)
+                ctx.fill(Path(ellipseIn: r), with: .linearGradient(Gradient(colors: [skin, skinDeep]), startPoint: CGPoint(x: r.minX, y: r.minY), endPoint: CGPoint(x: r.maxX, y: r.maxY)))
+                ctx.stroke(Path(ellipseIn: r.insetBy(dx: R * 0.05, dy: R * 0.09)), with: .color(skinDeep.opacity(0.8)), lineWidth: 1.6)
+            }
+            // forehead sliver and nose tip beyond the hairline
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - R * 0.62, y: c.y - R * 1.2, width: R * 1.24, height: R * 0.42)), with: .color(skin))
+            let nose = CGRect(x: c.x - R * 0.14, y: c.y - R * 1.4, width: R * 0.28, height: R * 0.5)
+            ctx.fill(Path(ellipseIn: nose), with: .linearGradient(Gradient(colors: [Color(hex: 0xD9A27A), skinDeep]), startPoint: CGPoint(x: nose.midX, y: nose.minY), endPoint: CGPoint(x: nose.midX, y: nose.maxY)))
+            // the hair
+            let hair = CGRect(x: c.x - R * 0.98, y: c.y - R * 1.04, width: R * 1.96, height: R * 2.08)
+            ctx.fill(Path(ellipseIn: hair), with: .radialGradient(Gradient(colors: [Color(hex: 0x33261F), Color(hex: 0x120B09)]), center: CGPoint(x: c.x, y: c.y + R * 0.1), startRadius: 0, endRadius: R))
+            let whorl = CGPoint(x: c.x + R * 0.06, y: c.y + R * 0.14)
+            ctx.drawLayer { l in
+                l.clip(to: Path(ellipseIn: hair))
+                for i in 0..<130 {
+                    let a = Double(i) / 130 * 2 * Double.pi + hr(i, 1) * 0.04
+                    let r0 = R * (0.03 + 0.16 * hr(i, 2)), r1 = R * (0.8 + 0.4 * hr(i, 3))
+                    let sw = 0.16 + 0.14 * hr(i, 4)
+                    var p = Path()
+                    p.move(to: CGPoint(x: whorl.x + cos(a) * r0, y: whorl.y + sin(a) * r0))
+                    p.addQuadCurve(to: CGPoint(x: whorl.x + cos(a + sw) * r1, y: whorl.y + sin(a + sw) * r1),
+                                   control: CGPoint(x: whorl.x + cos(a + sw * 0.15) * r1 * 0.62, y: whorl.y + sin(a + sw * 0.15) * r1 * 0.62))
+                    let hi = hr(i, 5) > 0.82
+                    l.stroke(p, with: .color(hi ? Color(hex: 0x7A6256).opacity(0.55) : Color(hex: 0x4B3B33).opacity(0.38)), lineWidth: hi ? 1.5 : 1)
+                }
+            }
+            // a soft sheen across the top
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - R * 0.7, y: c.y - R * 0.95, width: R * 1.1, height: R * 0.7)),
+                     with: .radialGradient(Gradient(colors: [.white.opacity(0.16), .clear]), center: CGPoint(x: c.x - R * 0.2, y: c.y - R * 0.6), startRadius: 0, endRadius: R * 0.55))
+            if glow > 0 {
+                ctx.fill(Path(ellipseIn: hair), with: .radialGradient(Gradient(colors: [Color(hex: 0xFFB070).opacity(0.3 * glow), .clear]), center: c, startRadius: 0, endRadius: R))
             }
         }
     }

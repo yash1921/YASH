@@ -27,12 +27,15 @@ struct CareTab: View {
         }
     }
 
+    private func monthDone(_ k: CareKind) -> Int {
+        let d = CareLog.days(k); return HabitLogic.monthDays(containing: Date()).filter { d.contains($0) }.count
+    }
+
     /// Same look as a habit card: icon tile, streak, check circle, name, note, week squares.
     private func card(_ k: CareKind, index: Int) -> some View {
         let sk = Skin.of(.good)
         let tint = Theme.pastel(index)
         let streak = CareLog.streak(k), done = CareLog.doneToday(k)
-        let week = CareLog.week(k)
         let note: String = { switch k { case .eyes: "7 exercises · 5 min"; case .scalp: "8 steps · 5 min"; case .guasha: "8 strokes · 5 min" } }()
         return Button { Haptic.tap(); open = k } label: {
             VStack(alignment: .leading, spacing: 8) {
@@ -45,11 +48,11 @@ struct CareTab: View {
                         HStack(spacing: 3) {
                             Image(systemName: "flame.fill").font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(AnyShapeStyle(LinearGradient(colors: [Color(hex: 0xFFD84D), Color(hex: 0xFF8A1F)], startPoint: .top, endPoint: .bottom)))
-                            Text("\(streak)d").foregroundStyle(Color(hex: 0xFFD84D).opacity(done ? 1 : 0.8))
+                            Text("\(streak) day\(streak == 1 ? "" : "s")").foregroundStyle(Color(hex: 0xFFD84D).opacity(done ? 1 : 0.8))
                         }.font(Theme.font(13, done ? .bold : .semibold)).fixedSize().padding(.top, 8)
                         Spacer(minLength: 4)
                     }
-                    Image(systemName: done ? "checkmark" : "play.fill").font(.system(size: 15, weight: .heavy))
+                    Image(systemName: "checkmark").font(.system(size: 15, weight: .heavy))
                         .foregroundStyle(done ? Color.black.opacity(0.62) : sk.sub)
                         .frame(width: 36, height: 36)
                         .background(done ? tint : sk.empty, in: Circle())
@@ -58,13 +61,8 @@ struct CareTab: View {
                     Text(k.title).font(Theme.font(16)).foregroundStyle(sk.ink).lineLimit(1).minimumScaleFactor(0.85)
                     Text(note).font(Theme.font(12, .semibold)).foregroundStyle(sk.sub).lineLimit(1).minimumScaleFactor(0.75).frame(height: 16)
                 }
-                HStack(spacing: 4) {
-                    ForEach(Array(week.enumerated()), id: \.offset) { _, d in
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(d.done ? tint : sk.empty).aspectRatio(1, contentMode: .fit)
-                    }
-                }
-                Text("\(week.filter { $0.done }.count) of 7 days").font(Theme.font(11, .semibold)).foregroundStyle(sk.sub)
+                CareMonth(days: CareLog.days(k), tint: tint)
+                Text("\(monthDone(k)) of \(HabitLogic.monthDays(containing: Date()).count) days").font(Theme.font(11, .semibold)).foregroundStyle(sk.sub)
             }
             .padding(11)
             .background(sk.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -220,4 +218,50 @@ private struct WaterCard: View {
         if count > before { count >= goal && before < goal ? Haptic.done() : Haptic.tap() } else { Haptic.tap() }
     }
     private func setGoal(_ g: Int) { goal = min(max(g, 1), 20); WaterLog.setGoal(goal); streak = WaterLog.streak() }
+}
+
+
+/// This month, laid out like the habit cards' calendar: one square per day, today lit when done.
+private struct CareMonth: View {
+    let days: Set<Date>
+    let tint: Color
+    private var grid: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 3), count: 7) }
+
+    var body: some View {
+        let sk = Skin.of(.good)
+        let today = HabitLogic.startOfDay(Date())
+        let month = HabitLogic.monthDays(containing: today)
+        let blanks = month.first.map { (Calendar.current.component(.weekday, from: $0) - 2 + 7) % 7 } ?? 0
+        VStack(spacing: 4) {
+            LazyVGrid(columns: grid, spacing: 3) {
+                ForEach(Array(["M", "T", "W", "T", "F", "S", "S"].enumerated()), id: \.offset) { _, d in Text(d).font(Theme.font(10, .bold)).foregroundStyle(sk.sub) }
+            }
+            LazyVGrid(columns: grid, spacing: 3) {
+                ForEach(0..<blanks, id: \.self) { _ in Color.clear.aspectRatio(1, contentMode: .fit) }
+                ForEach(month, id: \.self) { day in
+                    square(done: days.contains(day), isToday: day == today, future: day > today, sk: sk).aspectRatio(1, contentMode: .fit)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func square(done: Bool, isToday: Bool, future: Bool, sk: Skin) -> some View {
+        let r = RoundedRectangle(cornerRadius: 4, style: .continuous)
+        GeometryReader { g in
+            let m = min(g.size.width, g.size.height)
+            ZStack {
+                if done {
+                    if isToday {
+                        r.fill(LinearGradient(colors: [Color(hex: 0xFFD84D), Color(hex: 0xFF8A1F)], startPoint: .top, endPoint: .bottom)).shadow(color: Color(hex: 0xFF8A1F).opacity(0.6), radius: 4)
+                    } else { r.fill(tint.opacity(0.38)) }
+                    Image(systemName: "checkmark").font(.system(size: m * 0.55, weight: .heavy))
+                        .foregroundStyle(isToday ? Color.black.opacity(0.6) : sk.onTint.opacity(0.55))
+                } else if isToday {
+                    r.fill(tint.opacity(0.3)); r.strokeBorder(tint, lineWidth: 2)
+                } else if future {
+                    r.strokeBorder(sk.outline.opacity(0.45), lineWidth: 1.2)
+                } else { r.fill(sk.empty.opacity(0.5)) }
+            }
+        }
+    }
 }

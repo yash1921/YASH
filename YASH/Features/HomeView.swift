@@ -260,12 +260,14 @@ struct HomeView: View {
                     Image(systemName: "sun.max").font(.system(size: 20, weight: .medium)).foregroundStyle(.white)
                         .frame(width: 44, height: 44).background(.white.opacity(0.18), in: Circle())
                 }.accessibilityLabel("Morning ritual")
+                if goodMode != .care {
                 Button { Haptic.tap(); addTapped() } label: {
                     Image(systemName: "plus").font(.system(size: 18, weight: .heavy)).foregroundStyle(bad ? Theme.red : .white)
                         .rotationEffect(.degrees(showAddChoice && tab == .good ? 45 : 0))
                         .animation(.spring(response: 0.35, dampingFraction: 0.65), value: showAddChoice)
                         .frame(width: 44, height: 44).background(bad ? Color.white : Theme.coral, in: Circle())
-                }.accessibilityLabel(addLabel).opacity(goodMode == .care ? 0 : 1).disabled(goodMode == .care)
+                }.accessibilityLabel(addLabel)
+                }
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 6)
