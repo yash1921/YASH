@@ -17,7 +17,7 @@ struct HomeView: View {
     @State private var showSavedAdd = false
     @State private var goodMode = GoodMode.habits
     @State private var barCollapsed = false
-    enum GoodMode { case habits, roadmaps }
+    enum GoodMode { case habits, roadmaps, care }
     @AppStorage("yash.compactHabits") private var compact = true      // false = the original two-per-row tiles
     private let grid3 = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
     @Query(sort: \Roadmap.createdAt) private var roadmaps: [Roadmap]
@@ -59,12 +59,14 @@ struct HomeView: View {
                     feedback
                     if goodMode == .roadmaps {
                         RoadmapList(roadmaps: roadmaps) { showRoadmap = true }.padding(.top, 20)
+                    } else if goodMode == .care {
+                        CareTab().padding(.top, 12)
                     } else {
                         tabPicker
                         switch tab {
                         case .tasks: TasksTab()
                         case .saved: SavedTab()
-                        case .bad: if ofKind.isEmpty { empty } else { habitSummary; LazyVGrid(columns: grid, spacing: 10) { ForEach(ofKind) { HabitCard(habit: $0) } } }
+                        case .bad: if ofKind.isEmpty { empty } else { habitSummary; LazyVGrid(columns: grid, spacing: 10) { ForEach(ofKind) { h in HabitCard(habit: h).reorderable(h, move: moveHabit) } } }
                         case .good:
                             if ofKind.isEmpty { empty } else { habitSummary; slotRow.padding(.top, 4); sections }
                         }
@@ -108,6 +110,7 @@ struct HomeView: View {
                 if ProcessInfo.processInfo.arguments.contains("-debug-colors") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showColors = true } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-menu") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showAddChoice = true } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-arrange") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { showArrange = true } }
+                if ProcessInfo.processInfo.arguments.contains("-debug-care") { YASHApp.seedCare(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { goodMode = .care } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-habit") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { debugHabit = ((try? context.fetch(FetchDescriptor<Habit>())) ?? []).first } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-roadmap") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { let r = (try? context.fetch(FetchDescriptor<Roadmap>())) ?? []; debugRoadmap = r.first } }
                 #endif
@@ -133,7 +136,7 @@ struct HomeView: View {
     /// The top level: Habits | Roadmaps, centred. Habits holds Good / Tasks / Bad / Saved; Roadmaps is its own world below.
     @Namespace private var modeNS
     private var modeSwitch: some View {
-        let all: [(GoodMode, String, String)] = [(.habits, "Habits", "heart.fill"), (.roadmaps, "Roadmaps", "point.topleft.down.to.point.bottomright.curvepath.fill")]
+        let all: [(GoodMode, String, String)] = [(.habits, "Habits", "heart.fill"), (.roadmaps, "Roadmaps", "point.topleft.down.to.point.bottomright.curvepath.fill"), (.care, "Care", "leaf.fill")]
         let items = barCollapsed ? all.filter { $0.0 == goodMode } : all
         return HStack(spacing: 0) {
             if !barCollapsed { Spacer(minLength: 0) }
@@ -147,10 +150,10 @@ struct HomeView: View {
                         // icon and name side by side
                         HStack(spacing: 8) {
                             Image(systemName: (m == .habits && !on) ? "heart" : icon).font(.system(size: barCollapsed ? 24 : 19, weight: .medium))
-                            if !barCollapsed { Text(label).font(Theme.font(16, .medium)).lineLimit(1) }
+                            if !barCollapsed { Text(label).font(Theme.font(15, .medium)).lineLimit(1).fixedSize() }
                         }
                         .foregroundStyle(on ? Theme.red : .white.opacity(0.85))
-                        .padding(.horizontal, barCollapsed ? 0 : 20)
+                        .padding(.horizontal, barCollapsed ? 0 : 15)
                         .frame(width: barCollapsed ? 48 : nil, height: 48)
                         .background {
                             if on { Capsule().fill(Color.white).matchedGeometryEffect(id: "modePill", in: modeNS) }
@@ -215,6 +218,7 @@ struct HomeView: View {
     /// The + at the top always sits in the same place; what it does depends on the tab you are in.
     private func addTapped() {
         if goodMode == .roadmaps { showRoadmap = true; return }
+        if goodMode == .care { return }
         switch tab {
         case .good: withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { showAddChoice.toggle() }
         case .tasks: showTaskAdd = true
@@ -225,6 +229,7 @@ struct HomeView: View {
 
     private var addLabel: String {
         if goodMode == .roadmaps { return "New roadmap" }
+        if goodMode == .care { return "" }
         switch tab {
         case .good: return "New habit or roadmap"
         case .tasks: return "New task"
@@ -235,8 +240,8 @@ struct HomeView: View {
 
     private var header: some View {
         ZStack {
-            if goodMode == .roadmaps {
-                Text("Roadmaps").font(Theme.font(22, .heavy)).foregroundStyle(skin.ink)
+            if goodMode == .roadmaps || goodMode == .care {
+                Text(goodMode == .care ? "Care" : "Roadmaps").font(Theme.font(22, .heavy)).foregroundStyle(skin.ink)
             } else {
             VStack(spacing: 1) {
                 Text("TODAY").font(Theme.font(11, .heavy)).tracking(1.6).foregroundStyle(bad ? .white.opacity(0.7) : Theme.coral)
@@ -260,7 +265,7 @@ struct HomeView: View {
                         .rotationEffect(.degrees(showAddChoice && tab == .good ? 45 : 0))
                         .animation(.spring(response: 0.35, dampingFraction: 0.65), value: showAddChoice)
                         .frame(width: 44, height: 44).background(bad ? Color.white : Theme.coral, in: Circle())
-                }.accessibilityLabel(addLabel)
+                }.accessibilityLabel(addLabel).opacity(goodMode == .care ? 0 : 1).disabled(goodMode == .care)
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 6)
@@ -332,7 +337,7 @@ struct HomeView: View {
         let doy = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1
         let m = streakLine(Yesterday.message(r, dayOfYear: doy, bad: onBad))
         let streak = HabitLogic.overallStreak(doneSets: good.map { $0.doneDays })
-        if goodMode == .roadmaps {
+        if goodMode == .roadmaps || goodMode == .care {
             EmptyView()
         } else if streak > 0 {
             // plain and left-aligned: flame, big number, and beside it "day streak" over one short line
@@ -413,7 +418,7 @@ struct HomeView: View {
                 Text(due.isEmpty ? "Nothing due today" : done == due.count ? "All \(due.count) \(word) today" : "\(done) of \(due.count) \(word) today")
                     .font(Theme.font(17, .bold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.8)
                 if !due.isEmpty && done < due.count {
-                    Text("\(due.count - done) to go").font(Theme.font(13, .medium)).foregroundStyle(Theme.sub)
+                    Text("\(due.count - done) to go · hold a habit and drag to reorder").font(Theme.font(13, .medium)).foregroundStyle(Theme.sub)
                 }
             }
             Spacer(minLength: 0)
@@ -466,10 +471,25 @@ struct HomeView: View {
 
     @ViewBuilder private func habitGrid(_ list: [Habit]) -> some View {
         if compact {
-            LazyVGrid(columns: grid3, spacing: 8) { ForEach(list) { CompactHabitCard(habit: $0, tone: tone(of: $0)) } }
+            LazyVGrid(columns: grid3, spacing: 8) { ForEach(list) { h in CompactHabitCard(habit: h, tone: tone(of: h)).reorderable(h, move: moveHabit) } }
         } else {
-            LazyVGrid(columns: grid, spacing: 10) { ForEach(list) { HabitCard(habit: $0, showSlot: true, tone: tone(of: $0)) } }
+            LazyVGrid(columns: grid, spacing: 10) { ForEach(list) { h in HabitCard(habit: h, showSlot: true, tone: tone(of: h)).reorderable(h, move: moveHabit) } }
         }
+    }
+
+    /// Dropping one habit on another puts it in that spot. Only inside the same time of day (the Bad tab is one list).
+    private func moveHabit(_ dragged: String, onto target: Habit) {
+        let all = ofKind
+        guard let d = all.first(where: { $0.id.uuidString == dragged }), d.id != target.id else { return }
+        func same(_ h: Habit) -> Bool { onBad || h.slot == target.slot }
+        guard same(d) else { Haptic.press(); return }
+        var group = all.filter(same)
+        guard let i = group.firstIndex(where: { $0.id == d.id }), let j = group.firstIndex(where: { $0.id == target.id }) else { return }
+        group.remove(at: i); group.insert(d, at: j)
+        var q = group.makeIterator()
+        let merged = all.map { same($0) ? q.next()! : $0 }
+        withAnimation(.snappy) { for (n, h) in merged.enumerated() { h.sortOrder = n } }
+        try? context.save(); Haptic.tap()
     }
 
     /// Each habit's colour follows its place in your list, so neighbours never look alike.
@@ -537,3 +557,15 @@ enum DebugSeed {
     }
 }
 #endif
+
+
+private extension View {
+    /// Press and hold, then drag onto another habit to take its place.
+    func reorderable(_ h: Habit, move: @escaping (String, Habit) -> Void) -> some View {
+        self.draggable(h.id.uuidString)
+            .dropDestination(for: String.self) { items, _ in
+                guard let id = items.first else { return false }
+                move(id, h); return true
+            }
+    }
+}

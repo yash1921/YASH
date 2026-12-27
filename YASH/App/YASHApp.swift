@@ -8,6 +8,21 @@ struct YASHApp: App {
     @State private var showEyes = ProcessInfo.processInfo.arguments.contains("-debug-eyes")
     @State private var showRitual = ProcessInfo.processInfo.arguments.contains("-debug-ritual")
 
+    #if DEBUG
+    static func debugInt(_ flag: String) -> Int? {
+        let a = ProcessInfo.processInfo.arguments
+        if let i = a.firstIndex(of: flag), i + 1 < a.count { return Int(a[i + 1]) }
+        return nil
+    }
+    static func seedCare() {
+        let cal = Calendar.current
+        WaterLog.set(5)
+        for back in [1, 2, 3] { WaterLog.set(8, on: cal.date(byAdding: .day, value: -back, to: Date())!) }
+        for back in [0, 1, 2, 4] { CareLog.record(.scalp, on: cal.date(byAdding: .day, value: -back, to: Date())!) }
+        for back in [1, 2, 3, 4, 5] { CareLog.record(.eyes, on: cal.date(byAdding: .day, value: -back, to: Date())!) }
+    }
+    #endif
+
     private static var debugEyeStep: Int {
         #if DEBUG
         let a = ProcessInfo.processInfo.arguments
@@ -21,6 +36,10 @@ struct YASHApp: App {
             ZStack {
                 HomeView().id(palette)
                 #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-debug-scalp") {
+                    ScalpMassageView(onDone: {}, startStep: Self.debugInt("-debug-scalp-step") ?? -1).zIndex(3)
+                }
+                if ProcessInfo.processInfo.arguments.contains("-debug-reward") { RewardView(kind: .scalp, onDone: {}).zIndex(3).onAppear { Self.seedCare() } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-widget") { WidgetPreviewDebug().zIndex(3) }
                 #endif
                 if showSplash {

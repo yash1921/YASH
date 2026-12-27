@@ -29,25 +29,31 @@ private struct Exercise {
     var title: String
     var seconds: Double
     var how: String
+    var symbol: String
+    var gist: String
 }
 
+private var guideItems: [GuideItem] { exercises.map { GuideItem(symbol: $0.symbol, title: $0.title, gist: $0.gist, seconds: $0.seconds) } }
+
 private let exercises: [Exercise] = [
-    Exercise(move: .horizontal, title: "Left and right", seconds: 40, how: "Keep your head still. Follow the dot with your eyes only, as far as is comfortable."),
-    Exercise(move: .vertical, title: "Up and down", seconds: 40, how: "Slowly follow the dot up, then down. Do not tilt your head."),
-    Exercise(move: .circle, title: "Circles", seconds: 48, how: "Trace the big circle with your eyes. First clockwise, then the other way."),
-    Exercise(move: .figureEight, title: "Figure eight", seconds: 48, how: "Draw a sideways 8 with your eyes. Smooth and slow, no rushing."),
-    Exercise(move: .nearFar, title: "Near and far", seconds: 48, how: "Hold your thumb at arm's length. Look at it, then at something far away. Repeat."),
-    Exercise(move: .blink, title: "Soft blinks", seconds: 24, how: "Blink gently and fully, like closing a curtain. This spreads moisture over your eyes."),
-    Exercise(move: .palming, title: "Palming", seconds: 52, how: "Rub your palms warm. Cup them over closed eyes, no pressure. Breathe slowly and rest."),
+    Exercise(move: .horizontal, title: "Left and right", seconds: 40, how: "Keep your head still. Follow the dot with your eyes only, as far as is comfortable.", symbol: "arrow.left.and.right", gist: "Slide your eyes side to side"),
+    Exercise(move: .vertical, title: "Up and down", seconds: 40, how: "Slowly follow the dot up, then down. Do not tilt your head.", symbol: "arrow.up.and.down", gist: "Look up, then down"),
+    Exercise(move: .circle, title: "Circles", seconds: 48, how: "Trace the big circle with your eyes. First clockwise, then the other way.", symbol: "arrow.triangle.2.circlepath", gist: "Trace a big circle, both ways"),
+    Exercise(move: .figureEight, title: "Figure eight", seconds: 48, how: "Draw a sideways 8 with your eyes. Smooth and slow, no rushing.", symbol: "infinity", gist: "Draw a sideways 8"),
+    Exercise(move: .nearFar, title: "Near and far", seconds: 48, how: "Hold your thumb at arm's length. Look at it, then at something far away. Repeat.", symbol: "scope", gist: "Thumb up close, then far away"),
+    Exercise(move: .blink, title: "Soft blinks", seconds: 24, how: "Blink gently and fully, like closing a curtain. This spreads moisture over your eyes.", symbol: "eye", gist: "Blink gently and fully"),
+    Exercise(move: .palming, title: "Palming", seconds: 52, how: "Rub your palms warm. Cup them over closed eyes, no pressure. Breathe slowly and rest.", symbol: "hands.sparkles.fill", gist: "Warm palms over closed eyes"),
 ]
 
 struct EyeExerciseView: View {
     var onDone: () -> Void
     var startStep: Int = -1                       // -1 = intro; used by the DEBUG screens
+    var standalone = false                        // opened from the Care tab: skipping does not mark the day as handled
 
     @State private var step = -1
     @State private var stepStart = Date()
     @State private var finished = false
+    @State private var showList = false
 
     private var total: Double { exercises.reduce(0) { $0 + $1.seconds } }
 
@@ -55,15 +61,23 @@ struct EyeExerciseView: View {
         ZStack {
             Theme.red.ignoresSafeArea()
             WeatherAmbience().ignoresSafeArea()
-            VStack(spacing: 14) {
+            if finished { RewardView(kind: .eyes, onDone: onDone).transition(.opacity) }
+            else { VStack(spacing: 14) {
                 topBar
-                if finished { doneScreen }
-                else if step < 0 { intro }
+                if step < 0 { intro }
                 else { session }
             }
-            .padding(.horizontal, 20).padding(.bottom, 16)
+            .padding(.horizontal, 20).padding(.bottom, 16) }
         }
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $showList) {
+            VStack(spacing: 12) {
+                Text("All seven exercises").font(Theme.font(22, .heavy)).foregroundStyle(.white).padding(.top, 22)
+                GuideList(items: guideItems, current: step) { i in showList = false; go(to: i) }.padding(.horizontal, 16)
+                Spacer(minLength: 0)
+            }
+            .presentationDetents([.large]).presentationBackground(Theme.red)
+        }
         .onAppear { if startStep >= 0 { step = startStep; stepStart = Date().addingTimeInterval(-6) } }
     }
 
@@ -71,11 +85,20 @@ struct EyeExerciseView: View {
 
     private var topBar: some View {
         HStack {
-            Text(finished ? "" : step < 0 ? "Eye exercises" : "\(step + 1) of \(exercises.count)")
-                .font(Theme.font(15, .heavy)).foregroundStyle(.white.opacity(0.85))
+            if step >= 0 && !finished {
+                Button { Haptic.tap(); showList = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "list.bullet"); Text("\(step + 1) of \(exercises.count)")
+                    }
+                    .font(Theme.font(15, .heavy)).foregroundStyle(.white)
+                    .padding(.horizontal, 14).frame(height: 36).background(Color.white.opacity(0.16), in: Capsule())
+                }.buttonStyle(.plain).accessibilityLabel("Show all exercises")
+            } else {
+                Text(finished ? "" : "Eye exercises").font(Theme.font(15, .heavy)).foregroundStyle(.white.opacity(0.85))
+            }
             Spacer()
             if !finished {
-                Button { Haptic.tap(); EyeWindow.markHandled(); onDone() } label: {
+                Button { Haptic.tap(); if !standalone { EyeWindow.markHandled() }; onDone() } label: {
                     Text("Skip").font(Theme.font(15, .bold)).foregroundStyle(.white)
                         .padding(.horizontal, 16).frame(height: 36).background(Color.white.opacity(0.16), in: Capsule())
                 }.buttonStyle(.plain)
@@ -84,19 +107,21 @@ struct EyeExerciseView: View {
     }
 
     private var intro: some View {
-        VStack(spacing: 18) {
-            Spacer(minLength: 0)
-            EyePair(offset: .zero, openness: 1, converge: 0, glow: 0).scaleEffect(1.15)
-            VStack(spacing: 8) {
-                Text("Rest your eyes").font(Theme.font(34, .heavy)).foregroundStyle(.white)
-                Text("About 5 minutes. Seven short exercises, each with a dot to follow.\nSit comfortably and keep your head still. Move only your eyes.")
-                    .font(Theme.font(16, .medium)).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
+        ScrollView {
+            VStack(spacing: 16) {
+                EyePair(offset: .zero, openness: 1, converge: 0, glow: 0).scaleEffect(0.8).frame(height: 70)
+                VStack(spacing: 6) {
+                    Text("Rest your eyes").font(Theme.font(32, .heavy)).foregroundStyle(.white)
+                    Text("About 5 minutes, seven short exercises. Keep your head still and move only your eyes. Tap one to start from it.")
+                        .font(Theme.font(15, .medium)).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
+                }
+                GuideList(items: guideItems, current: nil) { go(to: $0) }
+                Text("Stop if anything hurts or makes you dizzy. These are gentle relaxation exercises, not medical advice.")
+                    .font(Theme.font(12, .medium)).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
             }
-            Spacer(minLength: 0)
-            Text("Stop if anything hurts or makes you dizzy. These are gentle relaxation exercises, not medical advice.")
-                .font(Theme.font(12, .medium)).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
-            bigButton("Start") { go(to: 0) }
         }
+        .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .bottom) { bigButton("Start from the beginning") { go(to: 0) }.padding(.top, 6) }
     }
 
     private var session: some View {
@@ -145,18 +170,6 @@ struct EyeExerciseView: View {
         }
     }
 
-    private var doneScreen: some View {
-        VStack(spacing: 18) {
-            Spacer(minLength: 0)
-            EyePair(offset: .zero, openness: 1, converge: 0, glow: 1).scaleEffect(1.15)
-            Text("Eyes refreshed").font(Theme.font(34, .heavy)).foregroundStyle(.white)
-            Text("Well done, Yash. Look far away now and then through the day.")
-                .font(Theme.font(16, .medium)).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
-            Spacer(minLength: 0)
-            bigButton("Continue") { onDone() }
-        }
-    }
-
     private func bigButton(_ title: String, _ action: @escaping () -> Void) -> some View {
         Button { Haptic.tap(); action() } label: {
             Text(title).font(Theme.font(18, .heavy)).foregroundStyle(Theme.onAccent).frame(maxWidth: .infinity).frame(height: 54)
@@ -167,7 +180,7 @@ struct EyeExerciseView: View {
     private func go(to s: Int) { withAnimation(.easeInOut(duration: 0.3)) { step = s }; stepStart = Date() }
     private func next() {
         if step >= exercises.count - 1 {
-            Haptic.done(); EyeWindow.markHandled()
+            CareLog.record(.eyes); if !standalone { EyeWindow.markHandled() }
             withAnimation(.easeInOut(duration: 0.4)) { finished = true }
         } else { Haptic.tap(); go(to: step + 1) }
     }

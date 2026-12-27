@@ -13,6 +13,7 @@ import SwiftData
         struct RS: Codable { var id: UUID; var title: String; var order: Int; var done: Bool; var doneAt: Date?; var resources: [StepResource] }
         var habits: [H] = [], tasks: [T] = [], saved: [V] = [], roadmaps: [R] = []
         var ritual = "", ticks = ""
+        var care: [String: String]? = nil          // eye / scalp session days, for streaks
     }
 
     private static var file: URL {
@@ -42,11 +43,13 @@ import SwiftData
         let d = UserDefaults.standard
         s.ritual = d.string(forKey: "yash.ritual") ?? RitualView.defaults.joined(separator: "\n")
         s.ticks = d.string(forKey: "yash.ritual.ticks") ?? ""
+        s.care = Dictionary(uniqueKeysWithValues: CareLog.allKeys.map { ($0, d.string(forKey: $0) ?? "") })
         try JSONEncoder().encode(s).write(to: file, options: .atomic)      // backup first: if this fails, nothing is erased
 
         habits.forEach(context.delete); tasks.forEach(context.delete); saved.forEach(context.delete); roadmaps.forEach(context.delete)
         try context.save()
         d.set("", forKey: "yash.ritual"); d.set("", forKey: "yash.ritual.ticks")
+        CareLog.allKeys.forEach { d.set("", forKey: $0) }
         Reminders.refresh(context)
     }
 
@@ -83,6 +86,7 @@ import SwiftData
         try context.save()
         let d = UserDefaults.standard
         d.set(s.ritual, forKey: "yash.ritual"); d.set(s.ticks, forKey: "yash.ritual.ticks")
+        for (k, v) in s.care ?? [:] { d.set(v, forKey: k) }
         try? FileManager.default.removeItem(at: file)
         Reminders.refresh(context)
     }

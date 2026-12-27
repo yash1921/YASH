@@ -70,6 +70,9 @@ enum Theme {
     static let palette: [Color] = [.white]
     /// Each habit gets its own soft colour for its little squares, so they are easy to tell apart on any main colour.
     static let pastels: [Color] = [0xFFD166, 0xA5D8FF, 0xB8F2C9, 0xFFB5C8, 0xD7B8FF, 0xFFC9A0, 0x9AE6E0, 0xE6F59A].map { Color(hex: $0) }
+    /// A deeper, saturated partner for each pastel, so an icon reads clearly on a solid white tile.
+    static let iconTones: [Color] = [0xE09A00, 0x2F7FE0, 0x1C9E52, 0xE0457A, 0x8A4DE0, 0xE0702A, 0x0E9C95, 0x7E9A00].map { Color(hex: $0) }
+    static func iconTone(_ i: Int) -> Color { iconTones[((i % iconTones.count) + iconTones.count) % iconTones.count] }
     static func pastel(_ i: Int) -> Color { pastels[((i % pastels.count) + pastels.count) % pastels.count] }
     static func accent(_ i: Int) -> Color { palette[((i % palette.count) + palette.count) % palette.count] }
 

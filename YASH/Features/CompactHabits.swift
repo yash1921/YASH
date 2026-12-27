@@ -23,8 +23,8 @@ struct CompactHabitCard: View {
         NavigationLink(value: habit) {
             VStack(alignment: .leading, spacing: 7) {
                 HStack {
-                    HabitIcon(stored: habit.emoji, size: 15).frame(width: 30, height: 30)
-                        .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    HabitIcon(stored: habit.emoji, size: 15, color: habit.kind == .bad ? Theme.red : Theme.iconTone(tone)).frame(width: 30, height: 30)
+                        .background(.white, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                     Spacer(minLength: 2)
                     Button {
                         let was = doneToday; Haptic.done(); withAnimation(.snappy) { habit.toggle(today, in: context) }; Reminders.refresh(context); if !was { spark += 1 }

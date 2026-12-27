@@ -1,0 +1,233 @@
+import SwiftUI
+
+/// A guided five-minute scalp massage you can do sitting on the bed. A top-down head shows where the fingertips go.
+private enum Motion {
+    case breathe
+    case circles(spots: [CGPoint], radius: Double, period: Double)
+    case sweep(lines: [(CGPoint, CGPoint)], period: Double)
+    case pulse(spots: [CGPoint], period: Double)
+}
+
+private struct MassageStep {
+    var title: String, gist: String, how: String, symbol: String
+    var seconds: Double
+    var motion: Motion
+}
+
+private let steps: [MassageStep] = [
+    MassageStep(title: "Warm up", gist: "Warm palms, three slow breaths", how: "Rub your palms together until warm. Rest them lightly on your head and take three slow breaths.", symbol: "hands.sparkles.fill", seconds: 20, motion: .breathe),
+    MassageStep(title: "Temples", gist: "Small circles at the sides", how: "Fingertips on both temples. Press lightly and make small slow circles. The skin moves with your fingers.", symbol: "circle.dotted", seconds: 45,
+                motion: .circles(spots: [CGPoint(x: -0.78, y: -0.2), CGPoint(x: 0.78, y: -0.2)], radius: 0.09, period: 1.6)),
+    MassageStep(title: "Front to crown", gist: "Sweep from hairline to top", how: "Start at the hairline. Slide your fingertips back over the top of your head, then return. Gentle pressure.", symbol: "arrow.up", seconds: 45,
+                motion: .sweep(lines: [(CGPoint(x: -0.3, y: -0.8), CGPoint(x: -0.3, y: 0.1)), (CGPoint(x: 0.3, y: -0.8), CGPoint(x: 0.3, y: 0.1))], period: 5)),
+    MassageStep(title: "Crown circles", gist: "Slow circles on top", how: "Spread your fingers across the top of your head. Circle slowly, moving the scalp over the bone. Don't scratch.", symbol: "target", seconds: 60,
+                motion: .circles(spots: [CGPoint(x: -0.32, y: -0.05), CGPoint(x: 0.32, y: -0.05), CGPoint(x: 0, y: -0.38), CGPoint(x: 0, y: 0.3)], radius: 0.1, period: 2.0)),
+    MassageStep(title: "Back of head", gist: "Base of the skull", how: "Move to the back and the base of your skull. Small firm circles, then breathe out as you press.", symbol: "arrow.down.to.line", seconds: 45,
+                motion: .circles(spots: [CGPoint(x: -0.4, y: 0.7), CGPoint(x: 0.4, y: 0.7)], radius: 0.09, period: 1.8)),
+    MassageStep(title: "Behind the ears", gist: "Soft circles behind each ear", how: "Fingertips just behind both ears. Very light, small circles. This area is sensitive, so go gently.", symbol: "ear", seconds: 30,
+                motion: .circles(spots: [CGPoint(x: -0.86, y: 0.2), CGPoint(x: 0.86, y: 0.2)], radius: 0.06, period: 1.5)),
+    MassageStep(title: "Press and lift", gist: "Press, lift, release", how: "Fingers spread. Press down firmly, lift the scalp gently away from the skull, hold, release. Move around the head.", symbol: "hand.tap.fill", seconds: 40,
+                motion: .pulse(spots: [CGPoint(x: -0.5, y: -0.42), CGPoint(x: 0.5, y: -0.42), CGPoint(x: -0.58, y: 0.2), CGPoint(x: 0.58, y: 0.2), CGPoint(x: 0, y: 0.58), CGPoint(x: 0, y: -0.05)], period: 4)),
+    MassageStep(title: "Rest", gist: "Hands down, slow breaths", how: "Hands down. Close your eyes and breathe slowly. Feel the warmth in your scalp.", symbol: "leaf.fill", seconds: 15, motion: .breathe),
+]
+
+private let items = steps.map { GuideItem(symbol: $0.symbol, title: $0.title, gist: $0.gist, seconds: $0.seconds) }
+
+struct ScalpMassageView: View {
+    var onDone: () -> Void
+    var startStep: Int = -1
+
+    @State private var step = -1
+    @State private var stepStart = Date()
+    @State private var phase: Phase = .guide
+    @State private var showList = false
+    private enum Phase { case guide, reward }
+    private var total: Double { steps.reduce(0) { $0 + $1.seconds } }
+
+    var body: some View {
+        ZStack {
+            Theme.red.ignoresSafeArea()
+            if phase == .reward {
+                RewardView(kind: .scalp, onDone: onDone).transition(.opacity)
+            } else {
+                WeatherAmbience().ignoresSafeArea()
+                VStack(spacing: 14) {
+                    topBar
+                    if step < 0 { intro } else { session }
+                }
+                .padding(.horizontal, 20).padding(.bottom, 16)
+            }
+        }
+        .preferredColorScheme(.dark)
+        .sheet(isPresented: $showList) {
+            VStack(spacing: 12) {
+                Text("All eight steps").font(Theme.font(22, .heavy)).foregroundStyle(.white).padding(.top, 22)
+                GuideList(items: items, current: step) { showList = false; go($0) }.padding(.horizontal, 16)
+                Spacer(minLength: 0)
+            }
+            .presentationDetents([.large]).presentationBackground(Theme.red)
+        }
+        .onAppear { if startStep >= 0 { step = startStep; stepStart = Date().addingTimeInterval(-6) } }
+    }
+
+    private var topBar: some View {
+        HStack {
+            if step >= 0 {
+                Button { Haptic.tap(); showList = true } label: {
+                    HStack(spacing: 6) { Image(systemName: "list.bullet"); Text("\(step + 1) of \(steps.count)") }
+                        .font(Theme.font(15, .heavy)).foregroundStyle(.white)
+                        .padding(.horizontal, 14).frame(height: 36).background(Color.white.opacity(0.16), in: Capsule())
+                }.buttonStyle(.plain)
+            } else {
+                Text("Scalp massage").font(Theme.font(15, .heavy)).foregroundStyle(.white.opacity(0.85))
+            }
+            Spacer()
+            Button { Haptic.tap(); onDone() } label: {
+                Text(step < 0 ? "Close" : "Stop").font(Theme.font(15, .bold)).foregroundStyle(.white)
+                    .padding(.horizontal, 16).frame(height: 36).background(Color.white.opacity(0.16), in: Capsule())
+            }.buttonStyle(.plain)
+        }.padding(.top, 8)
+    }
+
+    private var intro: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                HeadView(step: nil, t: 0).frame(height: 150)
+                VStack(spacing: 6) {
+                    Text("Scalp massage").font(Theme.font(32, .heavy)).foregroundStyle(.white)
+                    Text("About 5 minutes, sitting on your bed. Use your fingertips, not your nails. Light to medium pressure. Tap a step to start from it.")
+                        .font(Theme.font(15, .medium)).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
+                }
+                GuideList(items: items, current: nil) { go($0) }
+                Text("A gentle massage can relax you and feel good. It is not a proven cure for hair fall. If you are losing a lot of hair, see a doctor or dermatologist about the cause. Stop if it hurts.")
+                    .font(Theme.font(12, .medium)).foregroundStyle(.white.opacity(0.65)).multilineTextAlignment(.center)
+            }
+        }
+        .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .bottom) { bigButton("Start from the beginning") { go(0) }.padding(.top, 6) }
+    }
+
+    private var session: some View {
+        let st = steps[min(step, steps.count - 1)]
+        return TimelineView(.animation) { ctx in
+            let t = max(0, ctx.date.timeIntervalSince(stepStart))
+            VStack(spacing: 12) {
+                HeadView(step: st, t: t).frame(height: 300)
+                VStack(spacing: 6) {
+                    Text(st.title).font(Theme.font(30, .heavy)).foregroundStyle(.white)
+                    Text(HeadView.cue(st, t: t)).font(Theme.font(19, .bold)).foregroundStyle(Color(hex: 0xFFD84D)).id(HeadView.cue(st, t: t))
+                    Text(st.how).font(Theme.font(14, .medium)).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
+                        .padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
+                }
+                .animation(.easeInOut(duration: 0.3), value: HeadView.cue(st, t: t))
+                Spacer(minLength: 0)
+                let before = steps.prefix(step).reduce(0) { $0 + $1.seconds }
+                let left = Int(max(0, total - before - t).rounded(.up))
+                VStack(spacing: 8) {
+                    GuideProgress(fraction: (before + t) / total)
+                    HStack {
+                        Text("\(left / 60):\(String(format: "%02d", left % 60)) left").font(Theme.font(13, .bold)).foregroundStyle(.white.opacity(0.85))
+                        Spacer()
+                        Button { Haptic.tap(); next() } label: { Text(step == steps.count - 1 ? "Finish" : "Next").font(Theme.font(14, .heavy)).foregroundStyle(.white) }.buttonStyle(.plain)
+                    }
+                }
+            }
+            .onChange(of: t >= st.seconds) { _, over in if over { next() } }
+        }
+    }
+
+    private func bigButton(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button { Haptic.tap(); action() } label: {
+            Text(title).font(Theme.font(18, .heavy)).foregroundStyle(Theme.onAccent).frame(maxWidth: .infinity).frame(height: 54).background(Color.white, in: Capsule())
+        }.buttonStyle(.plain)
+    }
+
+    private func go(_ s: Int) { withAnimation(.easeInOut(duration: 0.3)) { step = s }; stepStart = Date() }
+    private func next() {
+        if step >= steps.count - 1 {
+            CareLog.record(.scalp)
+            withAnimation(.easeInOut(duration: 0.4)) { phase = .reward }
+        } else { Haptic.tap(); go(step + 1) }
+    }
+}
+
+/// Top-down head: front at the top. Glowing fingertips show where to press and how to move.
+private struct HeadView: View {
+    var step: MassageStep?
+    var t: Double
+
+    static func cue(_ s: MassageStep, t: Double) -> String {
+        switch s.motion {
+        case .breathe: return sin(2 * Double.pi * t / 8 - Double.pi / 2) > 0 ? "Breathe in slowly" : "Breathe out slowly"
+        case .circles: return Int(t / 12) % 2 == 0 ? "Small slow circles" : "Keep the circles light"
+        case .sweep(_, let p): return sin(2 * Double.pi * t / p) > 0 ? "Front to back" : "Back to front"
+        case .pulse(_, let p): let q = t.truncatingRemainder(dividingBy: p) / p; return q < 0.35 ? "Press down" : q < 0.7 ? "Lift gently" : "Release"
+        }
+    }
+
+    private var breatheGlow: Double {
+        guard let s = step, case .breathe = s.motion else { return 0 }
+        return 0.5 + 0.5 * sin(2 * Double.pi * t / 8)
+    }
+
+    private func dots() -> [(CGPoint, Double)] {
+        guard let s = step else { return [] }
+        let w = 2 * Double.pi
+        switch s.motion {
+        case .breathe: return []
+        case .circles(let spots, let r, let p):
+            return spots.enumerated().map { i, c in
+                let a = (c.x < 0 ? -1.0 : 1.0) * w * t / p + Double(i) * 0.7
+                return (CGPoint(x: c.x + r * cos(a), y: c.y + r * sin(a)), 1)
+            }
+        case .sweep(let lines, let p):
+            let u = 0.5 - 0.5 * cos(w * t / p)
+            return lines.map { (CGPoint(x: $0.0.x + ($0.1.x - $0.0.x) * u, y: $0.0.y + ($0.1.y - $0.0.y) * u), 1) }
+        case .pulse(let spots, let p):
+            let q = t.truncatingRemainder(dividingBy: p) / p
+            let k = q < 0.35 ? 1.0 - q / 0.35 * 0.35 : q < 0.7 ? 0.65 + (q - 0.35) / 0.35 * 0.6 : 1.25 - (q - 0.7) / 0.3 * 0.25
+            return spots.map { ($0, k) }
+        }
+    }
+
+    var body: some View {
+        GeometryReader { g in
+            let R = min(g.size.width * 0.34, g.size.height * 0.40)
+            let c = CGPoint(x: g.size.width / 2, y: g.size.height / 2 + 6)
+            let pt: (CGPoint) -> CGPoint = { CGPoint(x: c.x + $0.x * R, y: c.y + $0.y * R) }
+            let glow = breatheGlow
+            ZStack {
+                // ears and nose, so you know which way the head faces
+                ForEach([-1.0, 1.0], id: \.self) { side in
+                    Capsule().fill(.white.opacity(0.14)).overlay(Capsule().stroke(.white.opacity(0.5), lineWidth: 2))
+                        .frame(width: R * 0.16, height: R * 0.36).position(x: c.x + side * R * 1.04, y: c.y)
+                }
+                Path { p in
+                    p.move(to: CGPoint(x: c.x - R * 0.13, y: c.y - R * 0.98)); p.addLine(to: CGPoint(x: c.x, y: c.y - R * 1.2)); p.addLine(to: CGPoint(x: c.x + R * 0.13, y: c.y - R * 0.98))
+                }.stroke(.white.opacity(0.6), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                Circle().fill(RadialGradient(colors: [.white.opacity(0.22 + 0.18 * glow), .white.opacity(0.07)], center: .center, startRadius: 0, endRadius: R))
+                    .overlay(Circle().stroke(.white.opacity(0.65), lineWidth: 2.5)).frame(width: R * 2, height: R * 2).position(c)
+                // hair flow lines from the crown
+                ForEach(0..<14, id: \.self) { i in
+                    let a = Double(i) / 14 * 2 * Double.pi
+                    Path { p in p.move(to: CGPoint(x: c.x + cos(a) * R * 0.22, y: c.y + sin(a) * R * 0.22)); p.addLine(to: CGPoint(x: c.x + cos(a) * R * 0.92, y: c.y + sin(a) * R * 0.92)) }
+                        .stroke(.white.opacity(0.10), lineWidth: 1.5)
+                }
+                Text("FRONT").font(Theme.font(10, .heavy)).tracking(1.5).foregroundStyle(.white.opacity(0.65)).position(x: c.x, y: c.y - R * 1.32)
+                Text("BACK").font(Theme.font(10, .heavy)).tracking(1.5).foregroundStyle(.white.opacity(0.65)).position(x: c.x, y: c.y + R * 1.22)
+                if let s = step, case .breathe = s.motion {
+                    Image(systemName: "hands.sparkles.fill").font(.system(size: R * 0.7)).foregroundStyle(Color(hex: 0xFFB070)).scaleEffect(0.9 + 0.15 * glow).position(c)
+                }
+                ForEach(Array(dots().enumerated()), id: \.offset) { _, d in
+                    let q = pt(d.0)
+                    ZStack {
+                        Circle().fill(RadialGradient(colors: [Color(hex: 0xFFD84D).opacity(0.55), .clear], center: .center, startRadius: 0, endRadius: R * 0.28))
+                            .frame(width: R * 0.56, height: R * 0.56)
+                        Circle().fill(RadialGradient(colors: [Color(hex: 0xFFE680), Color(hex: 0xFFB020)], center: .center, startRadius: 0, endRadius: 9))
+                            .frame(width: 16 * d.1, height: 16 * d.1).shadow(color: Color(hex: 0xFFD84D).opacity(0.85), radius: 8)
+                    }.position(q)
+                }
+            }
+        }
+    }
+}

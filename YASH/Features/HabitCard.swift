@@ -22,8 +22,8 @@ struct HabitCard: View {
         NavigationLink(value: habit) {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top) {
-                HabitIcon(stored: habit.emoji, size: 17).frame(width: 36, height: 36)
-                    .background(tint.opacity(habit.kind == .bad ? 0.2 : 0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                HabitIcon(stored: habit.emoji, size: 17, color: habit.kind == .bad ? Theme.red : Theme.iconTone(tone ?? habit.colorIndex)).frame(width: 36, height: 36)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                 Spacer(minLength: 4)
                 if streak > 0 {
                     HStack(spacing: 3) {
