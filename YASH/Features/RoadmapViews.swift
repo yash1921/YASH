@@ -60,7 +60,7 @@ struct RoadmapCard: View {
         VStack(alignment: .leading, spacing: 14) {
             // icon, with the title right beside it
             HStack(alignment: .center, spacing: 14) {
-                RoadmapGlyph(icon: roadmap.shownIcon, size: 30, color: Color(red: 0.22, green: 0.52, blue: 0.96))
+                RoadmapGlyph(icon: roadmap.shownIcon, size: 30, color: Theme.red)
                     .frame(width: 68, height: 68)
                     .background(.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 Text(roadmap.title).font(Theme.font(24, .heavy)).foregroundStyle(.white).lineLimit(2).multilineTextAlignment(.leading)

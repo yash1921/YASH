@@ -13,7 +13,9 @@ struct CareTab: View {
                 Spacer(minLength: 0)
             }.padding(.top, 8)
             WaterCard()
-            ForEach(CareKind.allCases) { k in card(k) }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                ForEach(Array(CareKind.allCases.enumerated()), id: \.element) { i, k in card(k, index: i) }
+            }
         }
         .id(refresh)
         .fullScreenCover(item: $open, onDismiss: { refresh += 1 }) { k in
@@ -25,45 +27,51 @@ struct CareTab: View {
         }
     }
 
-    private func card(_ k: CareKind) -> some View {
+    /// Same look as a habit card: icon tile, streak, check circle, name, note, week squares.
+    private func card(_ k: CareKind, index: Int) -> some View {
+        let sk = Skin.of(.good)
+        let tint = Theme.pastel(index)
         let streak = CareLog.streak(k), done = CareLog.doneToday(k)
-        let blurb: String = { switch k { case .eyes: "Seven short exercises with moving eyes to follow."; case .scalp: "Eight gentle steps you can do sitting on your bed."; case .guasha: "Eight steps of lifting strokes for face and neck." } }()
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 14) {
-                Image(systemName: k.symbol).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.red)
-                    .frame(width: 56, height: 56).background(.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        let week = CareLog.week(k)
+        let note: String = { switch k { case .eyes: "7 exercises · 5 min"; case .scalp: "8 steps · 5 min"; case .guasha: "8 strokes · 5 min" } }()
+        return Button { Haptic.tap(); open = k } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top) {
+                    Image(systemName: k.symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.red)
+                        .frame(width: 36, height: 36)
+                        .background(.white, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    Spacer(minLength: 4)
+                    if streak > 0 {
+                        HStack(spacing: 3) {
+                            Image(systemName: "flame.fill").font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(AnyShapeStyle(LinearGradient(colors: [Color(hex: 0xFFD84D), Color(hex: 0xFF8A1F)], startPoint: .top, endPoint: .bottom)))
+                            Text("\(streak)d").foregroundStyle(Color(hex: 0xFFD84D).opacity(done ? 1 : 0.8))
+                        }.font(Theme.font(13, done ? .bold : .semibold)).fixedSize().padding(.top, 8)
+                        Spacer(minLength: 4)
+                    }
+                    Image(systemName: done ? "checkmark" : "play.fill").font(.system(size: 15, weight: .heavy))
+                        .foregroundStyle(done ? Color.black.opacity(0.62) : sk.sub)
+                        .frame(width: 36, height: 36)
+                        .background(done ? tint : sk.empty, in: Circle())
+                }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(k.title).font(Theme.font(20, .heavy)).foregroundStyle(.white)
-                    Text("\(k.minutes) min · \(blurb)").font(Theme.font(13, .medium)).foregroundStyle(.white.opacity(0.8)).lineLimit(2)
+                    Text(k.title).font(Theme.font(16)).foregroundStyle(sk.ink).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(note).font(Theme.font(12, .semibold)).foregroundStyle(sk.sub).lineLimit(1).minimumScaleFactor(0.75).frame(height: 16)
                 }
-                Spacer(minLength: 0)
-            }
-            HStack(spacing: 8) {
-                HStack(spacing: 5) {
-                    Image(systemName: "flame.fill").foregroundStyle(LinearGradient(colors: [Color(hex: 0xFFD84D), Color(hex: 0xFF8A1F)], startPoint: .top, endPoint: .bottom))
-                    Text("\(streak)").font(Theme.font(20, .heavy)).foregroundStyle(.white).contentTransition(.numericText())
-                    Text(streak == 1 ? "day" : "days").font(Theme.font(13, .bold)).foregroundStyle(.white.opacity(0.8))
-                }
-                Spacer(minLength: 0)
-                ForEach(Array(CareLog.week(k).enumerated()), id: \.offset) { _, d in
-                    VStack(spacing: 3) {
-                        Circle().fill(d.done ? AnyShapeStyle(LinearGradient(colors: [Color(hex: 0xFFE680), Color(hex: 0xFFB020)], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(.white.opacity(0.18)))
-                            .frame(width: 22, height: 22)
-                            .overlay { if d.done { Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(Theme.red) } }
-                        Text(d.day.formatted(.dateTime.weekday(.narrow))).font(Theme.font(10, .bold)).foregroundStyle(.white.opacity(0.7))
+                HStack(spacing: 4) {
+                    ForEach(Array(week.enumerated()), id: \.offset) { _, d in
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(d.done ? tint : sk.empty).aspectRatio(1, contentMode: .fit)
                     }
                 }
+                Text("\(week.filter { $0.done }.count) of 7 days").font(Theme.font(11, .semibold)).foregroundStyle(sk.sub)
             }
-            Button { Haptic.tap(); open = k } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: done ? "arrow.clockwise" : "play.fill")
-                    Text(done ? "Done today. Do it again" : "Start")
-                }
-                .font(Theme.font(16, .heavy)).foregroundStyle(done ? .white : Theme.onAccent).frame(maxWidth: .infinity).frame(height: 48)
-                .background(done ? Color.white.opacity(0.18) : Color.white, in: Capsule())
-            }.buttonStyle(.plain)
-        }
-        .padding(16).background(Theme.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(11)
+            .background(sk.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color(hex: 0xFFD84D).opacity(done ? 1 : 0), lineWidth: 3.5))
+            .shadow(color: .black.opacity(0.04), radius: 8, y: 2)
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }.buttonStyle(.plain)
     }
 }
 
