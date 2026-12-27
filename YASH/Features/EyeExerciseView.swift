@@ -109,6 +109,13 @@ struct EyeExerciseView: View {
     private var intro: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                TimelineView(.animation) { ctx in
+                    let t = ctx.date.timeIntervalSinceReferenceDate
+                    let b = t.truncatingRemainder(dividingBy: 4.2)               // a quick blink every few seconds
+                    let open = b < 0.25 ? max(0.08, abs(b - 0.125) / 0.125) : 1
+                    EyePair(offset: CGSize(width: sin(t * 0.9) * 26, height: sin(t * 0.55) * 7), openness: open, converge: 0, glow: 0)
+                        .frame(height: 96).frame(maxWidth: .infinity)
+                }.padding(.top, 6)
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Rest your eyes.").font(Theme.font(38, .heavy)).foregroundStyle(.white)
                     Text("Five minutes, seven small things. Sit back, keep your head still, and let only your eyes move. Tap any line to begin from there.")
