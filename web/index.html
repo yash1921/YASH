@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#C14333">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Priyanka"><meta property="og:description" content="Habits, tasks, care routines and roadmaps. Open it and add it to your home screen.">
+<meta property="og:image" content="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<title>Priyanka</title>
+<style>
+:root{--red:#C14333;--deep:#962F27;--card:#962F27;--ink:#fff;--sub:rgba(255,255,255,.72);--gold:#FFD84D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--red);color:var(--ink);font-family:"Avenir Next",Avenir,-apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 0}
+#app{max-width:520px;margin:0 auto;padding:14px 16px 120px}
+h1{font-size:22px;margin:6px 0 14px;text-align:center}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,textarea{font:inherit;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:14px;padding:12px 14px;width:100%;outline:none}
+input::placeholder,textarea::placeholder{color:rgba(255,255,255,.55)}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.seg{display:flex;background:rgba(255,255,255,.16);border-radius:999px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;padding:10px;border-radius:999px;font-weight:700;font-size:15px;color:#fff}
+.seg button.on{background:#fff;color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border-radius:20px;padding:11px;position:relative}
+.card.done{box-shadow:0 0 0 3.5px var(--gold)}
+.tile{width:36px;height:36px;border-radius:11px;background:#fff;color:var(--red);display:grid;place-items:center;font-weight:800;font-size:17px}
+.chk{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:16px;font-weight:900;color:rgba(255,255,255,.75)}
+.chk.on{background:var(--tint,#cfe);color:rgba(0,0,0,.62)}
+.streak{font-size:13px;font-weight:700;color:var(--gold)}
+.name{font-size:16px;margin:8px 0 2px}
+.small{font-size:11px;color:var(--sub);font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}
+.cal i{font-style:normal;font-size:9px;font-weight:700;color:var(--sub);text-align:center}
+.cal b{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.1);display:block}
+.cal b.d{background:var(--tint);opacity:.4}.cal b.t{background:var(--tint);opacity:.3;outline:2px solid var(--tint);opacity:1;background:rgba(255,255,255,.18)}
+.cal b.td{background:linear-gradient(#FFD84D,#FF8A1F);box-shadow:0 0 6px rgba(255,138,31,.6)}
+.cal b.f{background:none;outline:1.2px solid rgba(255,255,255,.3);outline-offset:-1.2px}
+.x{position:absolute;right:8px;bottom:6px;font-size:14px;color:rgba(255,255,255,.35)}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:min(92%,480px);display:flex;gap:2px;background:rgba(255,255,255,.2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px;z-index:5}
+.bar button{flex:1;padding:12px 4px;border-radius:999px;font-weight:700;font-size:14px;color:rgba(255,255,255,.85)}
+.bar button.on{background:#fff;color:var(--red)}
+.add{display:flex;gap:8px;margin-bottom:14px}.add button{background:#fff;color:var(--red);font-weight:800;border-radius:14px;padding:0 18px}
+.list .it{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:13px 14px;margin-bottom:8px}
+.circle{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;flex:none;font-size:14px;font-weight:900}
+.circle.on{background:#fff;color:var(--red);border-color:#fff}
+.strike{text-decoration:line-through;opacity:.6}
+.water{background:var(--card);border-radius:24px;padding:16px;margin-bottom:10px}
+.glass{width:84px;height:110px;border:3px solid rgba(255,255,255,.85);border-top-width:2px;border-radius:6px 6px 18px 18px;position:relative;overflow:hidden;flex:none;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}
+.glass div{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#8CD1FF,#3F8BEF);transition:height .5s}
+.big{font-size:44px;font-weight:800;line-height:1}
+.pill{background:#fff;color:var(--red);font-weight:800;border-radius:999px;padding:12px 18px}
+.pill.ghost{background:rgba(255,255,255,.18);color:#fff}
+.drops{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.drops span{width:22px;height:22px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:2px solid rgba(255,255,255,.5)}.drops span.on{background:#8CD1FF;border-color:#8CD1FF}
+.ov{position:fixed;inset:0;background:var(--red);z-index:20;overflow:auto;padding:max(18px,env(safe-area-inset-top)) 20px 28px;display:flex;flex-direction:column}
+.ov .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.chip{background:rgba(255,255,255,.18);border-radius:999px;padding:9px 16px;font-weight:700;font-size:15px}
+.stage{height:210px;border-radius:24px;background:rgba(0,0,0,.18);position:relative;overflow:hidden;margin:10px 0}
+.dot{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:radial-gradient(#FFE680,#FFB020);box-shadow:0 0 24px #FFD84D}
+.ov h2{font-size:28px;margin:8px 0 4px;text-align:center}.cue{color:var(--gold);font-weight:800;font-size:18px;text-align:center;min-height:24px}
+.how{text-align:center;color:rgba(255,255,255,.88);line-height:1.45;margin:8px 4px}
+.prog{height:8px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.prog div{height:100%;background:linear-gradient(90deg,#FFD84D,#FF8A1F)}
+.press{display:flex;gap:8px;align-items:flex-end;justify-content:center;margin:4px 0;font-weight:700;font-size:14px}.press i{width:18px;border-radius:9px;background:rgba(255,255,255,.22);display:block}.press i.on{background:var(--gold)}
+.track{display:flex;gap:4px}.track i{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.14)}.track i.d{background:#fff}.track i.s{outline:1.4px dashed rgba(255,255,255,.7);outline-offset:-1.4px;background:none}.track i.n{outline:1.5px solid #fff;outline-offset:-1.5px}
+.stop{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;border:1.5px solid rgba(255,255,255,.45);background:var(--red)}
+.stop.d{background:#fff;color:var(--red);border-color:#fff}.stop.s{border:2px dashed rgba(255,255,255,.6)}.stop.n{border:2.5px solid #fff}
+.step{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.step .c{flex:1;background:var(--card);border-radius:20px;padding:16px 18px}
+.lab{font-size:10px;letter-spacing:1.3px;font-weight:800;color:var(--sub);margin-bottom:5px}
+.muted{color:var(--sub);text-align:center;margin:30px 10px}
+.reward{margin:auto;text-align:center}.reward .badge{width:120px;height:120px;border-radius:50%;background:linear-gradient(#FFE680,#FFB020);display:grid;place-items:center;font-size:56px;margin:0 auto 18px;box-shadow:0 0 50px rgba(255,216,77,.6)}
+.install{background:rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+</style></head>
+<body><div id="app"></div>
+<div class="bar" id="bar"></div>
+<script>
+const $=s=>document.querySelector(s),iso=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const TINT=['#B9E6C9','#CDB8F2','#F7C9A5','#F4B6CB','#A8D6F5','#F6E08E','#9FE0DC'];
+let S;try{S=JSON.parse(localStorage.getItem('yash.v1'))}catch(e){}
+S=S||{habits:[{id:1,name:'Wake up early',kind:'good',days:{}},{id:2,name:'Drink water',kind:'good',days:{}},{id:3,name:'Read 10 minutes',kind:'good',days:{}}],tasks:[],water:{},goal:8,care:{eyes:[],scalp:[],guasha:[]},roadmaps:[],electric:false,nid:10};
+const save=()=>localStorage.setItem('yash.v1',JSON.stringify(S));
+let tab='habits',kind='good',openRm=null,ov=null;
+const TAB=[['habits','Habits'],['tasks','Tasks'],['care','Care'],['roadmaps','Roadmaps']];
+const today=iso();
+function streak(set){let d=new Date();if(!set.has(iso(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n}
+function monthGrid(set,tint){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),len=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7;let h='<div class="cal" style="--tint:'+tint+'">'+'MTWTFSS'.split('').map(c=>'<i>'+c+'</i>').join('')+'<span></span>'.repeat(0);
+ for(let i=0;i<lead;i++)h+='<span></span>';
+ for(let d=1;d<=len;d++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const dn=set.has(k),isT=k===today,fut=k>today;h+='<b class="'+(dn&&isT?'td':dn?'d':isT?'t':fut?'f':'')+'"></b>'}
+ return h+'</div>'}
+const monthCount=set=>{const p=today.slice(0,7);return [...set].filter(k=>k.startsWith(p)).length};
+const monthLen=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth()+1,0).getDate()};
+function render(){
+ $('#bar').innerHTML=TAB.map(([k,l])=>'<button data-a="tab" data-v="'+k+'" class="'+(tab===k?'on':'')+'">'+l+'</button>').join('');
+ const v={habits:vHabits,tasks:vTasks,care:vCare,roadmaps:vRoadmaps}[tab]();$('#app').innerHTML=v;
+ if(ov)drawOv()}
+function vHabits(){const hs=S.habits.filter(h=>h.kind===kind);
+ return '<div class="seg"><button data-a="kind" data-v="good" class="'+(kind==='good'?'on':'')+'">Good</button><button data-a="kind" data-v="bad" class="'+(kind==='bad'?'on':'')+'">Bad</button></div>'+
+ '<div class="add"><input id="nh" placeholder="'+(kind==='good'?'New habit':'A habit to avoid')+'"><button data-a="addh">Add</button></div>'+
+ (hs.length?'<div class="grid">'+hs.map((h,i)=>{const set=new Set(Object.keys(h.days)),dn=set.has(today),st=streak(set),t=TINT[i%TINT.length];
+  return '<div class="card '+(dn?'done':'')+'" style="--tint:'+t+'"><div class="row"><div class="tile">'+esc(h.name[0]||'?').toUpperCase()+'</div><div class="sp"></div>'+(st?'<span class="streak">🔥 '+st+' day'+(st>1?'s':'')+'</span><div class="sp"></div>':'')+'<button class="chk '+(dn?'on':'')+'" data-a="tick" data-v="'+h.id+'">✓</button></div><div class="name">'+esc(h.name)+'</div>'+monthGrid(set,t)+'<div class="small" style="margin-top:6px">'+monthCount(set)+' of '+monthLen()+(kind==='bad'?' resisted':' days')+'</div><button class="x" data-a="delh" data-v="'+h.id+'">×</button></div>'}).join('')+'</div>':'<div class="muted">Nothing here yet. Add one above.</div>')}
+function vTasks(){const t=S.tasks;return '<h1>Tasks</h1><div class="add"><input id="nt" placeholder="New task"><button data-a="addt">Add</button></div><div class="list">'+(t.length?t.map(x=>'<div class="it"><button class="circle '+(x.done?'on':'')+'" data-a="tt" data-v="'+x.id+'">'+(x.done?'✓':'')+'</button><span class="sp '+(x.done?'strike':'')+'">'+esc(x.title)+'</span><button data-a="dt" data-v="'+x.id+'" style="opacity:.5">×</button></div>').join(''):'<div class="muted">Nothing to do. Add a task.</div>')+'</div>'+(t.some(x=>x.done)?'<button class="pill ghost" data-a="clr" style="width:100%">Clear done</button>':'')}
+const water=()=>S.water[today]||0;
+function vCare(){const w=water(),g=S.goal;let h='<h1>Care</h1><div class="water"><div class="row" style="gap:16px"><div class="glass"><div style="height:'+Math.min(100,w/g*100)+'%"></div></div><div class="sp"><div class="small" style="font-size:20px;font-weight:800;color:#fff">Water</div><div class="big">'+w+' <span style="font-size:16px">of '+g+' glasses</span></div><div class="small" style="margin:6px 0 10px">'+(w*0.25).toFixed(2)+' L so far</div><div class="row"><button class="pill" data-a="w" data-v="1">+ Add a glass</button><button class="chk" data-a="w" data-v="-1" style="font-size:22px">−</button></div></div></div><div class="drops">'+Array.from({length:g},(_,i)=>'<span class="'+(i<w?'on':'')+'"></span>').join('')+'</div><div class="row" style="margin-top:12px"><b>Daily goal</b><div class="sp"></div><button class="chk" data-a="goal" data-v="-1">−</button><b>'+g+'</b><button class="chk" data-a="goal" data-v="1">+</button></div></div><div class="grid">';
+ [['eyes','Eye exercises','7 exercises · 5 min'],['scalp','Scalp massage','8 steps · 5 min'],['guasha','Gua sha','8 strokes · 5 min']].forEach(([k,n,note],i)=>{const set=new Set(S.care[k]),dn=set.has(today),st=streak(set),t=TINT[i+3];
+  h+='<div class="card '+(dn?'done':'')+'" style="--tint:'+t+'" data-a="start" data-v="'+k+'"><div class="row"><div class="tile">'+({eyes:'👁',scalp:'✋',guasha:'☺'})[k]+'</div><div class="sp"></div>'+(st?'<span class="streak">🔥 '+st+' day'+(st>1?'s':'')+'</span><div class="sp"></div>':'')+'<div class="chk '+(dn?'on':'')+'">✓</div></div><div class="name">'+n+'</div><div class="small">'+note+'</div>'+monthGrid(set,t)+'<div class="small" style="margin-top:6px">'+monthCount(set)+' of '+monthLen()+' days</div></div>'});
+ return h+'</div>'}
+const stat=a=>{const f=a.lastIndexOf(true);return a.map((d,i)=>d?'d':i<f?'s':'')};
+function trackHtml(done){const st=stat(done),nx=done.indexOf(false);return '<div class="track">'+done.map((d,i)=>'<i class="'+st[i]+(i===nx&&st[i]!=='s'?' n':'')+'"></i>').join('')+'</div>'}
+const skipped=a=>stat(a).filter(x=>x==='s').length;
+function vRoadmaps(){
+ if(openRm!=null){const r=S.roadmaps.find(x=>x.id===openRm);if(!r){openRm=null;return vRoadmaps()}const dn=r.steps.map(s=>s.done),st=stat(dn),nx=dn.indexOf(false),n=dn.filter(Boolean).length,sk=skipped(dn);
+  return '<div class="row"><button class="chip" data-a="back">‹ Back</button><div class="sp"></div><button class="chip" data-a="delr" data-v="'+r.id+'">Delete</button></div><h1 style="text-align:left;font-size:28px;margin-top:14px">'+esc(r.title)+'</h1>'+trackHtml(dn)+'<div class="small" style="margin:8px 0 18px;font-size:14px">'+(n===dn.length&&n?'All '+n+' learned':n+' of '+dn.length+' learned'+(sk?' · '+sk+' skipped':''))+'</div>'+
+  r.steps.map((s,i)=>{const c=st[i]||(i===nx?'n':'');return '<div class="step"><button class="stop '+c+'" data-a="rs" data-v="'+r.id+':'+i+'">'+(s.done?'✓':c==='s'?'»':i+1)+'</button><div class="c" data-a="rs" data-v="'+r.id+':'+i+'">'+(c==='n'?'<div class="lab">UP NEXT</div>':c==='s'?'<div class="lab">SKIPPED · TAP TO MARK LEARNED</div>':'')+'<span class="'+(s.done?'strike':'')+'">'+esc(s.t)+'</span></div></div>'}).join('')}
+ return '<h1>Roadmaps</h1><div class="add" style="flex-direction:column"><input id="rt" placeholder="What are you learning? (e.g. Painting)"><textarea id="rs" rows="4" placeholder="One step per line"></textarea><button class="pill" data-a="addr" style="padding:13px">Create roadmap</button></div>'+
+ (S.roadmaps.length?S.roadmaps.map(r=>{const dn=r.steps.map(s=>s.done),n=dn.filter(Boolean).length;return '<div class="card" data-a="orm" data-v="'+r.id+'" style="margin-bottom:10px;padding:16px"><div class="row"><b style="font-size:18px">'+esc(r.title)+'</b><div class="sp"></div><span class="small">'+n+'/'+dn.length+'</span></div><div style="margin-top:12px">'+trackHtml(dn)+'</div></div>'}).join(''):'<div class="muted">No roadmaps yet.</div>')}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+/* ---------- guided sessions ---------- */
+const EYES=[['Left and right','Slide your eyes side to side. Keep your head still.',40,'lr'],['Up and down','Look up, then down. Slowly.',40,'ud'],['Circles','Trace a big circle, then the other way.',48,'ci'],['Figure eight','Draw a sideways 8 with your eyes.',48,'f8'],['Near and far','Thumb up close, then something far away.',48,'nf'],['Soft blinks','Blink gently and fully.',24,'bl'],['Palming','Warm your palms and rest them over closed eyes.',52,'pa']];
+const SCALP=[['Warm up','Rub your palms until warm. Rest them on your head and take three slow breaths.',20,1],['Temples','Fingertips on both temples. Small slow circles.',45,2],['Front to crown','Slide your fingertips from the hairline back over the top, then return.',45,2],['Crown circles','Spread your fingers over the top. Circle slowly, moving the scalp over the bone. Do not scratch.',60,2],['Back of head','Base of the skull. Small firm circles, breathe out as you press.',45,3],['Behind the ears','Very light, small circles behind each ear.',30,1],['Press and lift','Press down firmly, lift the scalp gently away from the skull, hold, release. Move around the head.',40,3],['Rest','Hands down. Eyes closed. Breathe.',15,1]];
+const GUA=[['Prepare','Wash your face and hands. Apply facial oil or serum so the stone glides.','Wash your face. Apply a water-based serum or gel. Lowest setting, switch on before it touches skin.',25],['Neck','Flat stone, light pressure. Collarbone up the side of the neck to the jaw.','Keep the tool moving. Collarbone up the side of the neck to the jaw. Skip the front of the throat.',40],['Jawline','From the chin along the jawbone toward the ear.','From the chin along the jaw to the ear. Keep it flat and moving.',40],['Cheeks','Beside the nose, out and slightly up along the cheekbone toward the ear.','Beside the nose, out toward the ear along the cheekbone. Slow even passes.',50],['Under the eyes','Smallest edge, lightest touch. Inner corner outward along the bone. Never press on the eyeball.','Lowest setting or off. Inner corner outward, very light. Keep it off the eyelid.',35],['Brows and forehead','Between the brows up and out to the hairline, then along the brow bone.','Between the brows up and out to the hairline. Keep moving.',45],['Drain down','Temples down in front of the ears and along the neck to the collarbone.','Switch off. Sweep from temples down in front of the ears and along the neck.',40],['Rest','Eyes closed, breathe slowly. Drink a glass of water.','Switch off and wipe clean. Breathe slowly. Drink a glass of water.',25]];
+const PL=['','Light pressure','Medium pressure','Firm pressure'];
+let sess=null,raf=null;
+function startSession(k){const steps=k==='eyes'?EYES.map(s=>({t:s[0],h:s[1],s:s[2],m:s[3]})):k==='scalp'?SCALP.map(s=>({t:s[0],h:s[1],s:s[2],p:s[3]})):GUA.map(s=>({t:s[0],h:s[1],e:s[2],s:s[3]}));
+ sess={k,steps,i:-1,t0:0,done:false};ov=1;drawOv()}
+function go(i){sess.i=i;sess.t0=performance.now();drawOv()}
+function next(){if(sess.i>=sess.steps.length-1){finish();return}go(sess.i+1)}
+function finish(){const a=S.care[sess.k];if(!a.includes(today))a.push(today);save();sess.done=true;cancelAnimationFrame(raf);drawOv()}
+function close(){cancelAnimationFrame(raf);sess=null;ov=null;$('.ov')?.remove();render()}
+function drawOv(){if(!sess)return;cancelAnimationFrame(raf);let el=$('.ov');if(!el){el=document.createElement('div');el.className='ov';document.body.appendChild(el)}
+ const N={eyes:'Eye exercises',scalp:'Scalp massage',guasha:'Gua sha'}[sess.k];
+ if(sess.done){const set=new Set(S.care[sess.k]);el.innerHTML='<div class="reward"><div class="badge">✓</div><h2>'+({eyes:'Eyes refreshed',scalp:'Scalp care done',guasha:'Glow session done'})[sess.k]+'</h2><p class="how">🔥 '+streak(set)+' day streak · '+set.size+' sessions in total</p><button class="pill" data-a="close" style="margin-top:22px;width:100%">Continue</button></div>';return}
+ if(sess.i<0){const items=sess.steps.map((s,i)=>'<div class="it" data-a="go" data-v="'+i+'" style="display:flex;gap:14px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.16);cursor:pointer"><span class="small" style="width:24px">'+String(i+1).padStart(2,'0')+'</span><b class="sp" style="font-size:17px">'+s.t+'</b><span class="small">'+s.s+'s</span></div>').join('');
+  el.innerHTML='<div class="top"><span class="chip" style="background:none;padding-left:0">'+N+'</span><button class="chip" data-a="close">Close</button></div><h2 style="text-align:left;font-size:30px">'+N+'.</h2>'+(sess.k==='guasha'?'<div class="seg" style="margin:8px 0 10px"><button data-a="mode" data-v="0" class="'+(!S.electric?'on':'')+'">Stone by hand</button><button data-a="mode" data-v="1" class="'+(S.electric?'on':'')+'">Electric tool</button></div>':'<p class="how" style="text-align:left;margin:2px 0 8px">'+({eyes:'Move only your eyes, nothing else.',scalp:'Fingertips only, never nails.'})[sess.k]+'</p>')+items+'<div class="sp"></div><button class="pill" data-a="go" data-v="0" style="margin-top:18px;padding:16px">Start</button>';return}
+ const st=sess.steps[sess.i],total=sess.steps.reduce((a,s)=>a+s.s,0),before=sess.steps.slice(0,sess.i).reduce((a,s)=>a+s.s,0);
+ const how=sess.k==='guasha'&&S.electric?st.e:(st.h);
+ el.innerHTML='<div class="top"><span class="chip">'+(sess.i+1)+' of '+sess.steps.length+'</span><button class="chip" data-a="close">Stop</button></div>'+(sess.k==='eyes'?'<div class="stage"><div class="dot" id="dot"></div></div>':'<div class="stage" style="display:grid;place-items:center;font-size:64px">'+({scalp:'✋',guasha:S.electric?'⚡':'☺'})[sess.k]+'</div>')+'<h2>'+st.t+'</h2><div class="cue" id="cue"></div>'+(sess.k==='scalp'?'<div class="press">'+[1,2,3].map(i=>'<i class="'+(i<=st.p?'on':'')+'" style="height:'+(8+i*5)+'px"></i>').join('')+'<span style="margin-left:6px">'+PL[st.p]+'</span></div>':'')+'<p class="how">'+how+'</p><div class="sp"></div><div class="prog"><div id="pg"></div></div><div class="row" style="margin-top:10px"><span class="small" id="left" style="font-size:13px"></span><div class="sp"></div><button data-a="next" style="font-weight:800">'+(sess.i===sess.steps.length-1?'Finish':'Next')+'</button></div>';
+ const dot=$('#dot'),cue=$('#cue'),pg=$('#pg'),left=$('#left');
+ const tick=now=>{if(!sess||sess.done)return;const t=(now-sess.t0)/1000;if(t>=st.s){next();return}
+  pg.style.width=((before+t)/total*100)+'%';const l=Math.ceil(total-before-t);left.textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0')+' left';
+  if(dot){const m=st.m,w=90,h=55,a=2*Math.PI;let x=0,y=0,s=1,o=1;
+   if(m==='lr')x=Math.sin(a*t/4);else if(m==='ud')y=Math.sin(a*t/4);else if(m==='ci'){x=Math.cos(a*t/6);y=Math.sin(a*t/6)}else if(m==='f8'){x=Math.sin(a*t/6);y=Math.sin(2*a*t/6)/2}else if(m==='nf'){s=1+1.2*(.5+.5*Math.sin(a*t/8))}else if(m==='bl'){o=(t%3)<.3?.1:1}else{o=.15}
+   dot.style.transform='translate('+x*w+'px,'+y*h+'px) scale('+s+')';dot.style.opacity=o;
+   cue.textContent=({lr:'Follow the glow',ud:'Follow the glow',ci:'Follow the glow',f8:'Follow the glow',nf:Math.sin(a*t/8)>0?'Focus far away':'Focus up close',bl:'Blink softly',pa:'Rest in the dark'})[m]}
+  else cue.textContent=sess.k==='guasha'?(S.electric?'Keep it moving':'Light and slow'):(Math.floor(t/12)%2?'Keep it light':'Small slow circles');
+  raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='tab'){tab=v;openRm=null}
+ else if(a==='kind')kind=v
+ else if(a==='addh'){const n=$('#nh').value.trim();if(!n)return;S.habits.push({id:S.nid++,name:n,kind,days:{}})}
+ else if(a==='tick'){const h=S.habits.find(x=>x.id==v);if(h.days[today])delete h.days[today];else h.days[today]=1;navigator.vibrate&&navigator.vibrate(12)}
+ else if(a==='delh'){if(!confirm('Delete this habit?'))return;S.habits=S.habits.filter(x=>x.id!=v)}
+ else if(a==='addt'){const n=$('#nt').value.trim();if(!n)return;S.tasks.unshift({id:S.nid++,title:n,done:false})}
+ else if(a==='tt'){const t=S.tasks.find(x=>x.id==v);t.done=!t.done}
+ else if(a==='dt')S.tasks=S.tasks.filter(x=>x.id!=v)
+ else if(a==='clr')S.tasks=S.tasks.filter(x=>!x.done)
+ else if(a==='w')S.water[today]=Math.max(0,water()+ +v)
+ else if(a==='goal')S.goal=Math.min(20,Math.max(1,S.goal+ +v))
+ else if(a==='start'){startSession(v);return}
+ else if(a==='close'){close();return}
+ else if(a==='go'){go(+v);return}
+ else if(a==='next'){next();return}
+ else if(a==='mode'){S.electric=v==='1';save();drawOv();return}
+ else if(a==='addr'){const t=$('#rt').value.trim(),st=$('#rs').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!t||!st.length){alert('Give it a name and at least one step.');return}S.roadmaps.push({id:S.nid++,title:t,steps:st.map(x=>({t:x,done:false}))})}
+ else if(a==='orm')openRm=+v
+ else if(a==='back')openRm=null
+ else if(a==='delr'){if(!confirm('Delete this roadmap?'))return;S.roadmaps=S.roadmaps.filter(x=>x.id!=v);openRm=null}
+ else if(a==='rs'){const[r,i]=v.split(':');const s=S.roadmaps.find(x=>x.id==r).steps[+i];s.done=!s.done}
+ save();render()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nh')document.querySelector('[data-a=addh]').click();if(e.key==='Enter'&&e.target.id==='nt')document.querySelector('[data-a=addt]').click()});
+render();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
