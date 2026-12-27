@@ -23,6 +23,14 @@ struct YASHApp: App {
     }
     #endif
 
+    /// The morning ritual shows once a day (the first launch), not on every launch.
+    static func ritualDue() -> Bool {
+        let today = Date().formatted(.iso8601.year().month().day())
+        if UserDefaults.standard.string(forKey: "yash.ritual.shownDay") == today { return false }
+        UserDefaults.standard.set(today, forKey: "yash.ritual.shownDay")
+        return true
+    }
+
     private static var debugEyeStep: Int {
         #if DEBUG
         let a = ProcessInfo.processInfo.arguments
@@ -50,7 +58,7 @@ struct YASHApp: App {
                         .transition(.opacity).zIndex(1)
                 }
                 if showEyes {
-                    EyeExerciseView(onDone: { withAnimation(.easeInOut(duration: 0.45)) { showEyes = false; showRitual = true } }, startStep: Self.debugEyeStep)
+                    EyeExerciseView(onDone: { withAnimation(.easeInOut(duration: 0.45)) { showEyes = false; showRitual = Self.ritualDue() } }, startStep: Self.debugEyeStep)
                         .transition(.opacity).zIndex(2)
                 }
                 if showRitual {

@@ -50,6 +50,7 @@ struct RitualView: View {
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.7), lineWidth: 1))
                     .padding(.top, 8).padding(.bottom, 12)
                 }
+                VStack(spacing: 6) {
                 if showGo || quick {
                     Button { Haptic.press(); save(); onDone() } label: {
                         Text(quick ? "Done" : "Go ahead").font(Theme.font(18, .heavy)).foregroundStyle(Theme.red)
@@ -57,6 +58,12 @@ struct RitualView: View {
                     }.buttonStyle(.plain).transition(.opacity.combined(with: .move(edge: .bottom)))
                 } else {
                     Color.clear.frame(height: 56)
+                }
+                if !quick {
+                    Button { Haptic.tap(); save(); onDone() } label: {
+                        Text("Skip").font(Theme.font(16, .bold)).foregroundStyle(.white.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 40)
+                    }.buttonStyle(.plain).accessibilityLabel("Skip the morning ritual")
+                }
                 }
             }
             .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 26)
