@@ -7,6 +7,7 @@ struct HabitDetailView: View {
     @Environment(\.dismiss) private var dismiss
     let habit: Habit
     @State private var editing = false
+    @State private var editName = false          // opened by tapping the heading: the name field gets the keyboard
     @State private var confirmDelete = false
     @State private var editingDays = false
     @State private var addDay: Int?
@@ -28,7 +29,12 @@ struct HabitDetailView: View {
                     HabitIcon(stored: habit.emoji, size: 28).frame(width: 64, height: 64)
                         .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(habit.name).font(Theme.font(24)).foregroundStyle(sk.ink)
+                        Button { Haptic.tap(); editName = true; editing = true } label: {
+                            HStack(spacing: 7) {
+                                Text(habit.name).font(Theme.font(24)).foregroundStyle(sk.ink).multilineTextAlignment(.leading)
+                                Image(systemName: "pencil").font(.system(size: 14, weight: .semibold)).foregroundStyle(sk.sub)
+                            }
+                        }.buttonStyle(.plain).accessibilityLabel("Rename \(habit.name)")
                         Text(habit.kind == .good ? "Good habit · \(habit.slot.label)" : "Bad habit · filled = day resisted")
                             .font(Theme.font(14, .semibold)).foregroundStyle(sk.sub)
                     }
@@ -92,7 +98,12 @@ struct HabitDetailView: View {
         .navigationTitle("Details").navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbarBackground(Theme.red, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar)
-        .sheet(isPresented: $editing) { HabitEditor(habit: habit) }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { Haptic.tap(); editName = false; editing = true } label: { Text("Edit").bold() }.tint(.white)
+            }
+        }
+        .sheet(isPresented: $editing) { HabitEditor(habit: habit, focusName: editName) }
         .confirmationDialog("Delete “\(habit.name)” and all its history?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { context.delete(habit); try? context.save(); Reminders.refresh(context); dismiss() }
             Button("Keep it", role: .cancel) {}

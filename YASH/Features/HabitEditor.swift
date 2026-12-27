@@ -9,6 +9,7 @@ struct HabitEditor: View {
     @Environment(\.dismiss) private var dismiss
     let habit: Habit?
     var startKind: HabitKind = .good
+    var focusName = false
 
     @State private var name = ""
     @State private var emoji = "sparkles"
@@ -49,7 +50,7 @@ struct HabitEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.foregroundStyle(Theme.coral).bold() }
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { tapDone() }.foregroundStyle(Theme.coral).bold() }
             }
-            .onAppear(perform: load)
+            .onAppear { load(); if focusName { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { nameFocused = true } } }
         }
         .presentationDetents([.large]).presentationBackground(Theme.bg)
     }

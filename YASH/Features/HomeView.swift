@@ -22,6 +22,9 @@ struct HomeView: View {
     private let grid3 = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
     @Query(sort: \Roadmap.createdAt) private var roadmaps: [Roadmap]
     @Query private var dayTasks: [DayTask]
+    #if DEBUG
+    @State private var debugHabit: Habit?
+    #endif
     @Query private var savedItems: [SavedItem]
     #if DEBUG
     @State private var debugRoadmap: Roadmap?
@@ -88,6 +91,7 @@ struct HomeView: View {
             .overlay(alignment: .topLeading) { ColorMenuOverlay(showColors: $showColors) }
             .onChange(of: roadmaps.count) { old, new in if new > old { goodMode = .roadmaps } }
             #if DEBUG
+            .fullScreenCover(item: $debugHabit) { h in NavigationStack { HabitDetailView(habit: h) } }
             .fullScreenCover(item: $debugRoadmap) { r in NavigationStack { RoadmapDetailView(roadmap: r) } }
             #endif
             .animation(.easeInOut(duration: 0.3), value: tab)
@@ -98,6 +102,7 @@ struct HomeView: View {
                 if ProcessInfo.processInfo.arguments.contains("-debug-rmtab") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { goodMode = .roadmaps } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-colors") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showColors = true } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-menu") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showAddChoice = true } }
+                if ProcessInfo.processInfo.arguments.contains("-debug-habit") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { debugHabit = ((try? context.fetch(FetchDescriptor<Habit>())) ?? []).first } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-roadmap") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { let r = (try? context.fetch(FetchDescriptor<Roadmap>())) ?? []; debugRoadmap = r.first } }
                 #endif
                 Reminders.refresh(context)
