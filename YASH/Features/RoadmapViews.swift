@@ -329,9 +329,10 @@ struct RoadmapDetailView: View {
                 }
                 Text(roadmap.title).font(Theme.font(28, .heavy)).foregroundStyle(Theme.ink).multilineTextAlignment(.leading).padding(.top, 10)
                 TagPill(text: roadmap.shownTag)
-                VStack(alignment: .leading, spacing: 2) {
-                    ThreadProgress(done: roadmap.doneCount, total: steps.count)
-                    Text(roadmap.finished ? "All \(steps.count) learned" : "\(roadmap.doneCount) of \(steps.count) learned")
+                VStack(alignment: .leading, spacing: 8) {
+                    StepTrack(done: steps.map(\.done))
+                    let skipped = StepTrack.skipped(steps.map(\.done))
+                    Text(roadmap.finished ? "All \(steps.count) learned" : "\(roadmap.doneCount) of \(steps.count) learned" + (skipped > 0 ? "  ·  \(skipped) skipped" : ""))
                         .font(Theme.font(14, .semibold)).foregroundStyle(Theme.sub)
                 }.padding(.top, 4)
             }
@@ -343,9 +344,10 @@ struct RoadmapDetailView: View {
     /// A straight, numbered path: 1, 2, 3… Stretches you have finished are solid; stretches still ahead are dotted.
     private func path(_ steps: [RoadmapStep]) -> some View {
         let nextID = roadmap.next?.id
+        let furthest = steps.lastIndex(where: { $0.done }) ?? -1
         return VStack(spacing: 0) {
             ForEach(Array(steps.enumerated()), id: \.element.id) { i, s in
-                row(index: i, step: s, steps: steps, current: s.id == nextID).id(s.id)
+                row(index: i, step: s, steps: steps, current: s.id == nextID, skipped: !s.done && i < furthest).id(s.id)
             }
             Color.clear.frame(height: 30)
         }
@@ -354,11 +356,11 @@ struct RoadmapDetailView: View {
     private let stopTop: CGFloat = 12   // space above the circle, so lines meet its centre
     private let railW: CGFloat = 56
 
-    private func row(index i: Int, step s: RoadmapStep, steps: [RoadmapStep], current: Bool) -> some View {
+    private func row(index i: Int, step s: RoadmapStep, steps: [RoadmapStep], current: Bool, skipped: Bool) -> some View {
         let before = i > 0 && steps[i - 1].done
         return HStack(alignment: .top, spacing: 14) {
-            stop(number: i + 1, step: s, current: current, isLast: i == steps.count - 1).frame(width: railW).padding(.top, stopTop)
-            card(s, index: i, current: current).padding(.top, stopTop + 2).padding(.bottom, 22)
+            stop(number: i + 1, step: s, current: current, skipped: skipped, isLast: i == steps.count - 1).frame(width: railW).padding(.top, stopTop)
+            card(s, index: i, current: current, skipped: skipped).padding(.top, stopTop + 2).padding(.bottom, 22)
         }
         .background(alignment: .topLeading) {
             VStack(spacing: 0) {
@@ -382,11 +384,12 @@ struct RoadmapDetailView: View {
 
     /// Step cards match the habit tiles: a quiet dark card, white text, and one soft pastel colour per step
     /// for the accents (the resources pill, "up next", the border of the current card).
-    private func card(_ s: RoadmapStep, index i: Int, current: Bool) -> some View {
+    private func card(_ s: RoadmapStep, index i: Int, current: Bool, skipped: Bool = false) -> some View {
         let tone = Theme.pastel(i)
         return VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 if current { Text("UP NEXT").font(Theme.font(10, .bold)).tracking(1.4).foregroundStyle(tone) }
+                else if skipped { Text("SKIPPED · TAP TO MARK LEARNED").font(Theme.font(10, .bold)).tracking(1.2).foregroundStyle(Theme.sub) }
                 Text(s.title).font(Theme.font(15, current ? .bold : .semibold))
                     .foregroundStyle(s.done ? Theme.sub : Theme.ink)
                     .strikethrough(s.done, color: Theme.sub).multilineTextAlignment(.leading)
@@ -424,22 +427,27 @@ struct RoadmapDetailView: View {
         }.buttonStyle(.plain).accessibilityLabel(has ? "\(s.resources.count) resources" : "Add resources")
     }
 
-    private func stop(number: Int, step: RoadmapStep, current: Bool, isLast: Bool) -> some View {
+    /// Minimal stops: learned = solid white with a red tick, up next = a pulsing ring, skipped = a dashed ring, ahead = a faint ring.
+    private func stop(number: Int, step: RoadmapStep, current: Bool, skipped: Bool, isLast: Bool) -> some View {
         Button { toggle(step) } label: {
             ZStack {
-                if current { Circle().stroke(.white.opacity(0.5), lineWidth: 3).frame(width: 56, height: 56).scaleEffect(pulse ? 1.15 : 0.95).opacity(pulse ? 0.2 : 0.8) }
-                Circle().fill(step.done ? Theme.pastel(number - 1) : (current ? Color.white : Theme.red)).frame(width: 46, height: 46).overlay(Circle().stroke(.white, lineWidth: 3))
-                if isLast {
-                    Image(systemName: step.done ? "trophy.fill" : "flag.checkered").font(.system(size: 19, weight: .bold))
-                        .foregroundStyle(step.done || current ? Color(red: 0.13, green: 0.12, blue: 0.14) : .white)
-                } else if step.done {
-                    Image(systemName: "checkmark").font(.system(size: 18, weight: .heavy)).foregroundStyle(Color(red: 0.13, green: 0.12, blue: 0.14))
+                if current { Circle().stroke(.white.opacity(0.5), lineWidth: 2).frame(width: 52, height: 52).scaleEffect(pulse ? 1.12 : 0.96).opacity(pulse ? 0.2 : 0.8) }
+                if step.done {
+                    Circle().fill(Color.white).frame(width: 40, height: 40)
+                    Image(systemName: isLast ? "flag.fill" : "checkmark").font(.system(size: 16, weight: .heavy)).foregroundStyle(Theme.red)
+                } else if skipped {
+                    Circle().fill(Theme.red).frame(width: 40, height: 40)
+                    Circle().strokeBorder(.white.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [3, 4])).frame(width: 40, height: 40)
+                    Image(systemName: "forward.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(.white.opacity(0.7))
                 } else {
-                    Text("\(number)").font(Theme.font(18, .heavy)).foregroundStyle(current ? Theme.onAccent : .white)
+                    Circle().fill(Theme.red).frame(width: 40, height: 40)
+                    Circle().strokeBorder(.white.opacity(current ? 1 : 0.45), lineWidth: current ? 2.5 : 1.5).frame(width: 40, height: 40)
+                    if isLast { Image(systemName: "flag").font(.system(size: 15, weight: .semibold)).foregroundStyle(.white.opacity(current ? 1 : 0.7)) }
+                    else { Text("\(number)").font(Theme.font(16, current ? .heavy : .semibold)).foregroundStyle(.white.opacity(current ? 1 : 0.7)) }
                 }
             }.frame(width: 56, height: 56)
         }
-        .buttonStyle(.plain).accessibilityLabel("Step \(number): \(step.title)").accessibilityValue(step.done ? "learned" : "not yet")
+        .buttonStyle(.plain).accessibilityLabel("Step \(number): \(step.title)").accessibilityValue(step.done ? "learned" : (skipped ? "skipped" : "not yet"))
     }
 }
 
@@ -854,5 +862,39 @@ private struct ConfettiBurst: View {
                 }
             }
         }
+    }
+}
+
+
+/// One short segment per step, kept inside the screen margins. Learned = solid, skipped (earlier than a step you finished) = hollow dashed, ahead = faint.
+struct StepTrack: View {
+    let done: [Bool]
+    static func skipped(_ d: [Bool]) -> Int {
+        guard let f = d.lastIndex(of: true) else { return 0 }
+        return d[..<f].filter { !$0 }.count
+    }
+    var body: some View {
+        let furthest = done.lastIndex(of: true) ?? -1
+        let next = done.firstIndex(of: false)
+        GeometryReader { g in
+            if done.count <= 30 {
+                HStack(spacing: 4) {
+                    ForEach(Array(done.enumerated()), id: \.offset) { i, d in
+                        let skipped = !d && i < furthest
+                        ZStack {
+                            Capsule().fill(d ? Color.white : Color.white.opacity(0.14))
+                            if skipped { Capsule().strokeBorder(.white.opacity(0.65), style: StrokeStyle(lineWidth: 1.4, dash: [3, 3])) }
+                            if i == next && !skipped { Capsule().strokeBorder(.white.opacity(0.9), lineWidth: 1.5) }
+                        }.frame(height: 8)
+                    }
+                }.frame(width: g.size.width)
+            } else {
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.white.opacity(0.14))
+                    Capsule().fill(.white).frame(width: g.size.width * CGFloat(done.filter { $0 }.count) / CGFloat(max(1, done.count)))
+                }.frame(height: 8)
+            }
+        }
+        .frame(height: 8).animation(.snappy, value: done)
     }
 }
