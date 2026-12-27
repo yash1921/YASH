@@ -105,10 +105,9 @@ struct GuaShaView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Gua sha.").font(Theme.font(38, .heavy)).foregroundStyle(.white)
-                    Text(electric ? "Five minutes with your electric tool and a water-based serum. Lowest setting, always moving, always upward and outward. Check your tool's manual for time and intensity."
-                                  : "Five minutes with your stone and a little facial oil. Light pressure, a low angle, always upward and outward. Tap any line to begin from there.")
-                        .font(Theme.font(16, .medium)).foregroundStyle(.white.opacity(0.85)).lineSpacing(3).animation(nil, value: electric)
+                    Text("Gua sha.").font(Theme.font(30, .heavy)).foregroundStyle(.white)
+                    Text(electric ? "Lowest setting, always moving." : "Light pressure, always up and out.")
+                        .font(Theme.font(16, .medium)).foregroundStyle(.white.opacity(0.8)).animation(nil, value: electric)
                 }.padding(.top, 14)
                 modePicker
                 GuideList(items: items, current: nil, plain: true) { go($0) }

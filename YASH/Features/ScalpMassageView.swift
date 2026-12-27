@@ -14,6 +14,9 @@ private struct MassageStep {
     var motion: Motion
 }
 
+/// How hard to press in each step: 1 light, 2 medium, 3 firm.
+private let pressures = [1, 1, 2, 2, 3, 1, 3, 1]
+
 private let steps: [MassageStep] = [
     MassageStep(title: "Warm up", gist: "Warm palms, three slow breaths", how: "Rub your palms together until warm. Rest them lightly on your head and take three slow breaths.", symbol: "hands.sparkles.fill", seconds: 20, motion: .breathe),
     MassageStep(title: "Temples", gist: "Small circles at the sides", how: "Fingertips on both temples. Press lightly and make small slow circles. The skin moves with your fingers.", symbol: "circle.dotted", seconds: 45,
@@ -93,9 +96,8 @@ struct ScalpMassageView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Scalp massage.").font(Theme.font(38, .heavy)).foregroundStyle(.white)
-                    Text("Five minutes, sitting on your bed. Fingertips, never nails, with a light to medium touch. Tap any line to begin from there.")
-                        .font(Theme.font(16, .medium)).foregroundStyle(.white.opacity(0.85)).lineSpacing(3)
+                    Text("Scalp massage.").font(Theme.font(30, .heavy)).foregroundStyle(.white)
+                    Text("Fingertips only, never nails.").font(Theme.font(16, .medium)).foregroundStyle(.white.opacity(0.8))
                 }.padding(.top, 14)
                 GuideList(items: items, current: nil, plain: true) { go($0) }
             }.frame(maxWidth: .infinity, alignment: .leading)
@@ -113,6 +115,7 @@ struct ScalpMassageView: View {
                 VStack(spacing: 6) {
                     Text(st.title).font(Theme.font(30, .heavy)).foregroundStyle(.white)
                     Text(HeadView.cue(st, t: t)).font(Theme.font(19, .bold)).foregroundStyle(Color(hex: 0xFFD84D)).id(HeadView.cue(st, t: t))
+                    PressureGauge(level: pressures[min(step, pressures.count - 1)])
                     Text(st.how).font(Theme.font(14, .medium)).foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center)
                         .padding(.horizontal, 6).fixedSize(horizontal: false, vertical: true)
                 }
@@ -202,12 +205,10 @@ private struct HeadView: View {
                 }
                 ForEach(Array(dots().enumerated()), id: \.offset) { _, d in
                     let q = pt(d.0)
-                    ZStack {
-                        Circle().fill(RadialGradient(colors: [Color(hex: 0xFFD84D).opacity(0.55), .clear], center: .center, startRadius: 0, endRadius: R * 0.28))
-                            .frame(width: R * 0.56, height: R * 0.56)
-                        Circle().fill(RadialGradient(colors: [Color(hex: 0xFFE680), Color(hex: 0xFFB020)], center: .center, startRadius: 0, endRadius: 9))
-                            .frame(width: 16 * d.1, height: 16 * d.1).shadow(color: Color(hex: 0xFFD84D).opacity(0.85), radius: 8)
-                    }.position(q)
+                    let outward = hypot(d.0.x, d.0.y) < 0.25 ? Double.pi / 2 : atan2(d.0.y, d.0.x)
+                    FingerView(R: R, depth: min(1, max(0, (1.25 - d.1) / 0.6)))
+                        .frame(width: R * 2.2, height: R * 2.2)
+                        .rotationEffect(.radians(outward)).position(q)
                 }
             }
         }
@@ -267,6 +268,62 @@ private struct HeadBase: View {
             if glow > 0 {
                 ctx.fill(Path(ellipseIn: hair), with: .radialGradient(Gradient(colors: [Color(hex: 0xFFB070).opacity(0.3 * glow), .clear]), center: c, startRadius: 0, endRadius: R))
             }
+        }
+    }
+}
+
+
+private struct PressureGauge: View {
+    let level: Int
+    var body: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 4) {
+                ForEach(1...3, id: \.self) { i in
+                    Capsule().fill(i <= level ? Color(hex: 0xFFD84D) : Color.white.opacity(0.22)).frame(width: 18, height: 6 + CGFloat(i) * 2)
+                }
+            }.frame(height: 14, alignment: .bottom)
+            Text(level == 1 ? "Light pressure" : level == 2 ? "Medium pressure" : "Firm pressure")
+                .font(Theme.font(14, .bold)).foregroundStyle(.white.opacity(0.9))
+        }
+    }
+}
+
+/// A fingertip seen from above. The tip sits at the centre and the finger reaches out behind it.
+/// When it presses (depth 1) the pad spreads, a ring ripples under it and the shadow tightens; when it lifts, the shadow drifts away.
+private struct FingerView: View {
+    let R: CGFloat
+    let depth: Double
+    var body: some View {
+        Canvas { ctx, size in
+            let c = CGPoint(x: size.width / 2, y: size.height / 2)
+            let w = R * 0.17, L = R * 0.95
+            let d = CGFloat(depth)
+            let skin = Color(hex: 0xD9A27A), deep = Color(hex: 0xA9704B)
+            // ripple and glow where the pad lands
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - R * 0.3, y: c.y - R * 0.3, width: R * 0.6, height: R * 0.6)),
+                     with: .radialGradient(Gradient(colors: [Color(hex: 0xFFD84D).opacity(0.18 + 0.4 * depth), .clear]), center: c, startRadius: 0, endRadius: R * 0.3))
+            let ring = R * (0.12 + 0.06 * d)
+            ctx.stroke(Path(ellipseIn: CGRect(x: c.x - ring, y: c.y - ring, width: ring * 2, height: ring * 2)), with: .color(Color(hex: 0xFFD84D).opacity(0.25 + 0.6 * depth)), lineWidth: 2)
+            // shadow on the hair: far and soft when lifted, close and dark when pressing
+            let off = (1 - d) * w * 0.7
+            var body = Path(roundedRect: CGRect(x: c.x - w * 0.5, y: c.y - w * 0.55, width: L, height: w * 1.1), cornerRadius: w * 0.55)
+            ctx.drawLayer { l in
+                l.translateBy(x: off * 0.4, y: off)
+                l.fill(body, with: .color(.black.opacity(0.18 + 0.2 * depth)))
+            }
+            // the finger
+            ctx.fill(body, with: .linearGradient(Gradient(colors: [Color(hex: 0xE5B08A), skin, deep]), startPoint: CGPoint(x: c.x, y: c.y - w * 0.55), endPoint: CGPoint(x: c.x, y: c.y + w * 0.55)))
+            for f in [0.5, 0.74] {
+                var k = Path(); k.move(to: CGPoint(x: c.x + L * f, y: c.y - w * 0.32)); k.addQuadCurve(to: CGPoint(x: c.x + L * f, y: c.y + w * 0.32), control: CGPoint(x: c.x + L * f - 3, y: c.y))
+                ctx.stroke(k, with: .color(deep.opacity(0.55)), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
+            }
+            // the pad flattens a little as it presses
+            let pad = CGRect(x: c.x - w * (0.5 + 0.1 * d), y: c.y - w * (0.5 + 0.12 * d), width: w * (1 + 0.2 * d), height: w * (1 + 0.24 * d))
+            ctx.fill(Path(ellipseIn: pad), with: .color(Color(hex: 0xF0C6A6).opacity(0.35 + 0.4 * depth)))
+            // the nail
+            let nail = CGRect(x: c.x + w * 0.42, y: c.y - w * 0.3, width: w * 0.85, height: w * 0.6)
+            ctx.fill(Path(roundedRect: nail, cornerRadius: w * 0.22), with: .color(Color(hex: 0xF1D9CB)))
+            ctx.stroke(Path(roundedRect: nail, cornerRadius: w * 0.22), with: .color(deep.opacity(0.5)), lineWidth: 1)
         }
     }
 }

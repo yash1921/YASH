@@ -117,9 +117,8 @@ struct EyeExerciseView: View {
                         .frame(height: 96).frame(maxWidth: .infinity)
                 }.padding(.top, 6)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Rest your eyes.").font(Theme.font(38, .heavy)).foregroundStyle(.white)
-                    Text("Five minutes, seven small things. Sit back, keep your head still, and let only your eyes move. Tap any line to begin from there.")
-                        .font(Theme.font(16, .medium)).foregroundStyle(.white.opacity(0.85)).lineSpacing(3)
+                    Text("Rest your eyes.").font(Theme.font(30, .heavy)).foregroundStyle(.white)
+                    Text("Move only your eyes, nothing else.").font(Theme.font(16, .medium)).foregroundStyle(.white.opacity(0.8))
                 }.padding(.top, 14)
                 GuideList(items: guideItems, current: nil, plain: true) { go(to: $0) }
             }.frame(maxWidth: .infinity, alignment: .leading)
