@@ -43,7 +43,7 @@ struct YASHApp: App {
                 if ProcessInfo.processInfo.arguments.contains("-debug-widget") { WidgetPreviewDebug().zIndex(3) }
                 #endif
                 if showSplash {
-                    SplashView { withAnimation(.easeInOut(duration: 0.45)) { showSplash = false; if EyeWindow.pending() { showEyes = true } else { showRitual = true } } }
+                    SplashView { withAnimation(.easeInOut(duration: 0.45)) { showSplash = false; showEyes = true } }
                         .transition(.opacity).zIndex(1)
                 }
                 if showEyes {
