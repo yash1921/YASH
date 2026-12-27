@@ -42,6 +42,8 @@ enum TimeSlot: String, CaseIterable, Identifiable {
     var colorIndex: Int = 0
     /// Weekly plan as JSON: {"2": ["Wash hair"], "3": ["Scalp massage"]} (weekday 1 = Sunday). Empty = every day.
     var planRaw: String = ""
+    /// Position in your own sequence (lower = earlier). Drag habits into order from the Arrange button.
+    var sortOrder: Int = 0
     @Relationship(deleteRule: .cascade, inverse: \HabitLog.habit) var logs: [HabitLog]? = []
     @Relationship(deleteRule: .cascade, inverse: \StepLog.habit) var stepLogs: [StepLog]? = []
 

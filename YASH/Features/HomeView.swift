@@ -22,6 +22,11 @@ struct HomeView: View {
     private let grid3 = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
     @Query(sort: \Roadmap.createdAt) private var roadmaps: [Roadmap]
     @Query private var dayTasks: [DayTask]
+    @State private var showArrange = false
+    @State private var showEndAlert = false
+    @State private var endAlertText = ""
+    @AppStorage("yash.endOfDay") private var endOfDayOn = true
+    @AppStorage("yash.endOfDay.shown") private var endShownDay = ""
     #if DEBUG
     @State private var debugHabit: Habit?
     #endif
@@ -45,7 +50,7 @@ struct HomeView: View {
     private var onBad: Bool { tab == .bad }
     private var kind: HabitKind { onBad ? .bad : .good }
     private var skin: Skin { .of(kind) }
-    private var ofKind: [Habit] { habits.filter { $0.kind == kind } }
+    private var ofKind: [Habit] { habits.filter { $0.kind == kind }.sorted { ($0.sortOrder, $0.createdAt) < ($1.sortOrder, $1.createdAt) } }
 
     var body: some View {
         NavigationStack {
@@ -59,9 +64,9 @@ struct HomeView: View {
                         switch tab {
                         case .tasks: TasksTab()
                         case .saved: SavedTab()
-                        case .bad: if ofKind.isEmpty { empty } else { LazyVGrid(columns: grid, spacing: 10) { ForEach(ofKind) { HabitCard(habit: $0) } } }
+                        case .bad: if ofKind.isEmpty { empty } else { habitSummary; LazyVGrid(columns: grid, spacing: 10) { ForEach(ofKind) { HabitCard(habit: $0) } } }
                         case .good:
-                            if ofKind.isEmpty { empty } else { slotRow.padding(.top, 12); sections }
+                            if ofKind.isEmpty { empty } else { habitSummary; slotRow.padding(.top, 4); sections }
                         }
                     }
                 }
@@ -102,17 +107,24 @@ struct HomeView: View {
                 if ProcessInfo.processInfo.arguments.contains("-debug-rmtab") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { goodMode = .roadmaps } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-colors") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showColors = true } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-menu") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showAddChoice = true } }
+                if ProcessInfo.processInfo.arguments.contains("-debug-arrange") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { showArrange = true } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-habit") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { debugHabit = ((try? context.fetch(FetchDescriptor<Habit>())) ?? []).first } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-roadmap") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { let r = (try? context.fetch(FetchDescriptor<Roadmap>())) ?? []; debugRoadmap = r.first } }
                 #endif
                 Reminders.refresh(context)
+                SavedIngest.run(context)
                 syncWidget()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { checkEndOfDay() }
             }
             .onChange(of: scenePhase) { _, p in
-                if p == .active { Reminders.refresh(context) }
+                if p == .active { Reminders.refresh(context); SavedIngest.run(context); checkEndOfDay() }
                 syncWidget()
             }
             .onChange(of: widgetSignature) { _, _ in syncWidget() }
+            .alert("Anything left to tick?", isPresented: $showEndAlert) {
+                Button("OK", role: .cancel) {}
+                Button("Turn off this check", role: .destructive) { endOfDayOn = false; Reminders.refresh(context) }
+            } message: { Text(endAlertText) }
         }
     }
 
@@ -274,6 +286,20 @@ struct HomeView: View {
         [habits.count, habits.reduce(0) { $0 + ($1.logs?.count ?? 0) }, dayTasks.count, dayTasks.filter(\.done).count]
     }
 
+    /// After 9:30 pm, once a day: say which habits are still unticked.
+    private func checkEndOfDay() {
+        guard endOfDayOn, !habits.isEmpty else { return }
+        let now = Date(), cal = Calendar.current
+        guard let t = cal.date(bySettingHour: Reminders.endOfDayTime.hour, minute: Reminders.endOfDayTime.minute, second: 0, of: now), now >= t else { return }
+        let key = now.formatted(.iso8601.year().month().day())
+        guard endShownDay != key else { return }
+        let today = HabitLogic.startOfDay(now)
+        let open = Reminders.forgotten(habits.sorted { ($0.sortOrder, $0.createdAt) < ($1.sortOrder, $1.createdAt) }
+            .map { ($0.name, HabitLogic.isPlanned($0.plan, on: today), $0.isDone(today)) })
+        guard !open.isEmpty else { return }
+        endShownDay = key; endAlertText = Reminders.forgottenText(open); showEndAlert = true
+    }
+
     private func syncWidget() { WidgetSync.refresh(habits: habits, tasks: dayTasks, opened: scenePhase == .active) }
 
     private func streakLine(_ m: (text: String, symbol: String)?) -> (text: String, symbol: String)? {
@@ -369,6 +395,35 @@ struct HomeView: View {
         case .evening: return (1.18, 0, 5)        // the sun settles
         case .night: return (1.15, -22, 0)        // the moon tips
         }
+    }
+
+    /// "2 of 9 done today", like the Tasks tab, with a button to put your habits in order.
+    private var habitSummary: some View {
+        let today = HabitLogic.startOfDay(Date())
+        let due = ofKind.filter { HabitLogic.isPlanned($0.plan, on: today) }
+        let done = due.filter { $0.isDone(today) }.count
+        let word = onBad ? "resisted" : "done"
+        return HStack(spacing: 12) {
+            ZStack {
+                ActivityRing(progress: due.isEmpty ? 0 : Double(done) / Double(due.count), lineWidth: 6)
+                Text("\(done)/\(due.count)").font(Theme.font(12, .bold)).foregroundStyle(Theme.ink)
+            }
+            .frame(width: 48, height: 48)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(due.isEmpty ? "Nothing due today" : done == due.count ? "All \(due.count) \(word) today" : "\(done) of \(due.count) \(word) today")
+                    .font(Theme.font(17, .bold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.8)
+                if !due.isEmpty && done < due.count {
+                    Text("\(due.count - done) to go").font(Theme.font(13, .medium)).foregroundStyle(Theme.sub)
+                }
+            }
+            Spacer(minLength: 0)
+            Button { Haptic.tap(); showArrange = true } label: {
+                Image(systemName: "arrow.up.arrow.down").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.ink)
+                    .frame(width: 36, height: 36).background(Color.white.opacity(0.16), in: Circle())
+            }.buttonStyle(.plain).accessibilityLabel("Arrange habits")
+        }
+        .padding(.top, 8)
+        .sheet(isPresented: $showArrange) { ArrangeHabitsSheet(kind: kind) }
     }
 
     private var slotRow: some View {

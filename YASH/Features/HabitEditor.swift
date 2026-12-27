@@ -191,7 +191,10 @@ struct HabitEditor: View {
         if let h = habit {
             h.name = title; h.emoji = icon; h.kind = kind; h.slot = slot; h.colorIndex = colorIndex; h.plan = cleaned
         } else {
-            context.insert(Habit(name: title, emoji: icon, kind: kind, slot: slot, colorIndex: colorIndex, plan: cleaned))
+            let h = Habit(name: title, emoji: icon, kind: kind, slot: slot, colorIndex: colorIndex, plan: cleaned)
+            let mine = ((try? context.fetch(FetchDescriptor<Habit>())) ?? []).filter { $0.kind == kind }
+            h.sortOrder = (mine.map(\.sortOrder).max() ?? -1) + 1          // new habits go last in your sequence
+            context.insert(h)
         }
         try? context.save(); Haptic.done()
         Task { await Reminders.requestAuthorization(); Reminders.refresh(context) }

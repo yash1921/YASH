@@ -3,6 +3,7 @@ import SwiftUI
 /// The colour and background picker that opens when you press and hold the Yash logo (home and first screen).
 struct ColorMenuOverlay: View {
     @Binding var showColors: Bool
+    @AppStorage("yash.endOfDay") private var endOfDay = true
     var centered = false          // on the first screen: drops below the centred logo with a small arrow
     @AppStorage("yash.ambience") private var ambience = "auto"
     @Environment(\.modelContext) private var context
@@ -46,6 +47,27 @@ struct ColorMenuOverlay: View {
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 20).padding(.vertical, 8)
+                    divider
+                    HStack(spacing: 12) {
+                        Image(systemName: "bell.badge").font(.system(size: 15, weight: .medium)).foregroundStyle(.white.opacity(0.75)).frame(width: 20)
+                        Text("Evening check (9:30 pm)").font(Theme.font(17, .medium)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
+                        Spacer(minLength: 0)
+                        Toggle("", isOn: $endOfDay).labelsHidden().tint(Color(hex: 0xFFD84D))
+                            .onChange(of: endOfDay) { _, _ in Reminders.refresh(context) }
+                    }
+                    .padding(.horizontal, 20).frame(height: 54)
+                    divider
+                    Button {
+                        Haptic.tap(); showColors = false
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { NotificationCenter.default.post(name: .yashOpenEyes, object: nil) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "eye").font(.system(size: 15, weight: .medium)).foregroundStyle(.white.opacity(0.75)).frame(width: 20)
+                            Text("Eye exercises").font(Theme.font(17, .medium)).foregroundStyle(.white)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 20).frame(height: 54).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                    }.buttonStyle(MenuPressStyle())
                     divider
                     // start the whole app from scratch; the last reset can always be undone
                     Button {
@@ -91,3 +113,5 @@ private struct MenuPressStyle: ButtonStyle {
         configuration.label.background(Color.white.opacity(configuration.isPressed ? 0.14 : 0))
     }
 }
+
+extension Notification.Name { static let yashOpenEyes = Notification.Name("yash.openEyes") }

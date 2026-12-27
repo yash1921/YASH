@@ -33,6 +33,35 @@ enum Reminders {
         return out
     }
 
+    /// "Forgot to tick": habits due today that are still open, in your own order.
+    static func forgotten(_ habits: [(name: String, planned: Bool, done: Bool)]) -> [String] {
+        habits.filter { $0.planned && !$0.done }.map(\.name)
+    }
+
+    static func forgottenText(_ names: [String]) -> String {
+        switch names.count {
+        case 0: return ""
+        case 1: return "Yash, you forgot to tick \(names[0]). Did you do it?"
+        case 2, 3: return "Yash, you haven't ticked \(names.dropLast().joined(separator: ", ")) and \(names.last!). Did you do them?"
+        default: return "Yash, you haven't ticked \(names.prefix(3).joined(separator: ", ")) and \(names.count - 3) more. Did you do them?"
+        }
+    }
+
+    struct EndOfDay: Equatable { var date: Date; var body: String }
+    static let endOfDayTime = (hour: 21, minute: 30)
+
+    /// 9:30 pm. Tonight's names the habits still open (nothing if all are ticked). Later nights are a general check,
+    /// replaced with the real list the next time the app opens.
+    static func endOfDayPlan(forgotten names: [String], hasHabits: Bool, now: Date = Date(), days: Int = 7, calendar: Calendar = .current) -> [EndOfDay] {
+        guard hasHabits else { return [] }
+        return (0..<days).compactMap { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)),
+                  let fire = calendar.date(bySettingHour: endOfDayTime.hour, minute: endOfDayTime.minute, second: 0, of: day), fire > now else { return nil }
+            if offset == 0 { return names.isEmpty ? nil : EndOfDay(date: fire, body: forgottenText(names)) }
+            return EndOfDay(date: fire, body: "Yash, did you tick everything today? Open YASH and check.")
+        }
+    }
+
     /// 8:00 each morning that has tasks: "It's Monday, Yash. 4 things to do today."
     struct TaskNudge: Equatable { var date: Date; var count: Int; var weekday: String }
     static func taskPlan(pendingPerDay: [Date: Int], now: Date = Date(), days: Int = 7, calendar: Calendar = .current) -> [TaskNudge] {
@@ -77,12 +106,16 @@ enum Reminders {
         var pending: [Date: Int] = [:]
         for t in tasks where !t.done { pending[cal.startOfDay(for: t.day), default: 0] += 1 }
         let nudges = taskPlan(pendingPerDay: pending)
+        let eodOn = UserDefaults.standard.object(forKey: "yash.endOfDay") as? Bool ?? true
+        let open = forgotten(habits.sorted { ($0.sortOrder, $0.createdAt) < ($1.sortOrder, $1.createdAt) }
+            .map { ($0.name, HabitLogic.isPlanned($0.plan, on: today), $0.isDone(today)) })
+        let eod = eodOn ? endOfDayPlan(forgotten: open, hasHabits: !habits.isEmpty) : []
         let alerts = taskAlerts(tasks.map { ($0.id, $0.title, $0.fireDate, $0.done) })
         Task {
             let center = UNUserNotificationCenter.current()
             let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
             center.removePendingNotificationRequests(withIdentifiers: pending)
-            guard !items.isEmpty || !nudges.isEmpty || !alerts.isEmpty else { return }
+            guard !items.isEmpty || !nudges.isEmpty || !alerts.isEmpty || !eod.isEmpty else { return }
             let settings = await center.notificationSettings()
             guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
             for (i, n) in nudges.enumerated() {
@@ -91,6 +124,12 @@ enum Reminders {
                 c.body = "It's \(n.weekday), Yash. \(n.count) thing\(n.count == 1 ? "" : "s") to do today."
                 let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: n.date)
                 try? await center.add(UNNotificationRequest(identifier: "\(prefix)task.\(i)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+            }
+            for (i, e) in eod.enumerated() {
+                let c = UNMutableNotificationContent()
+                c.title = "Anything left to tick?"; c.body = e.body; c.sound = .default
+                let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: e.date)
+                try? await center.add(UNNotificationRequest(identifier: "\(prefix)eod.\(i)", content: c, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
             }
             for a in alerts {
                 let c = UNMutableNotificationContent()

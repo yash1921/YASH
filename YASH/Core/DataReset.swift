@@ -5,7 +5,7 @@ import SwiftData
 /// backup file; Undo reads it back. There is only ever one backup (the most recent reset).
 @MainActor enum DataReset {
     private struct Snap: Codable {
-        struct H: Codable { var id: UUID; var createdAt: Date; var name, emoji, kindRaw, slotRaw: String; var colorIndex: Int; var planRaw: String; var logs: [Date]; var steps: [S] }
+        struct H: Codable { var id: UUID; var createdAt: Date; var name, emoji, kindRaw, slotRaw: String; var colorIndex: Int; var planRaw: String; var sortOrder: Int?; var logs: [Date]; var steps: [S] }
         struct S: Codable { var day: Date; var title: String }
         struct T: Codable { var id: UUID; var createdAt: Date; var title: String; var day: Date; var done: Bool; var doneAt: Date?; var order: Int; var remindMinutes: Int? }
         struct V: Codable { var id: UUID; var createdAt: Date; var urlString, title, categoryRaw: String; var done: Bool }
@@ -27,7 +27,7 @@ import SwiftData
         var s = Snap()
         let habits = try context.fetch(FetchDescriptor<Habit>())
         s.habits = habits.map { h in
-            Snap.H(id: h.id, createdAt: h.createdAt, name: h.name, emoji: h.emoji, kindRaw: h.kindRaw, slotRaw: h.slotRaw, colorIndex: h.colorIndex, planRaw: h.planRaw,
+            Snap.H(id: h.id, createdAt: h.createdAt, name: h.name, emoji: h.emoji, kindRaw: h.kindRaw, slotRaw: h.slotRaw, colorIndex: h.colorIndex, planRaw: h.planRaw, sortOrder: h.sortOrder,
                    logs: (h.logs ?? []).map(\.day), steps: (h.stepLogs ?? []).map { Snap.S(day: $0.day, title: $0.title) })
         }
         let tasks = try context.fetch(FetchDescriptor<DayTask>())
@@ -55,7 +55,7 @@ import SwiftData
         let s = try JSONDecoder().decode(Snap.self, from: Data(contentsOf: file))
         for h in s.habits {
             let m = Habit(name: h.name, emoji: h.emoji, kind: HabitKind(rawValue: h.kindRaw) ?? .good, slot: TimeSlot(rawValue: h.slotRaw) ?? .morning, colorIndex: h.colorIndex, plan: [:])
-            m.id = h.id; m.createdAt = h.createdAt; m.planRaw = h.planRaw
+            m.id = h.id; m.createdAt = h.createdAt; m.planRaw = h.planRaw; m.sortOrder = h.sortOrder ?? 0
             context.insert(m)
             for day in h.logs { let l = HabitLog(day: day); l.habit = m; context.insert(l) }
             for st in h.steps { let l = StepLog(day: st.day, title: st.title); l.habit = m; context.insert(l) }
