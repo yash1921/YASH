@@ -23,7 +23,7 @@ struct CompactHabitCard: View {
         NavigationLink(value: habit) {
             VStack(alignment: .leading, spacing: 7) {
                 HStack {
-                    HabitIcon(stored: habit.emoji, size: 15, color: habit.kind == .bad ? Theme.red : Theme.iconTone(tone)).frame(width: 30, height: 30)
+                    HabitIcon(stored: habit.emoji, size: 15, color: Theme.red).frame(width: 30, height: 30)
                         .background(.white, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                     Spacer(minLength: 2)
                     Button {
