@@ -20,13 +20,14 @@ struct CareTab: View {
             switch k {
             case .eyes: EyeExerciseView(onDone: { open = nil }, standalone: true)
             case .scalp: ScalpMassageView(onDone: { open = nil })
+            case .guasha: GuaShaView(onDone: { open = nil })
             }
         }
     }
 
     private func card(_ k: CareKind) -> some View {
         let streak = CareLog.streak(k), done = CareLog.doneToday(k)
-        let blurb = k == .eyes ? "Seven short exercises with moving eyes to follow." : "Eight gentle steps you can do sitting on your bed."
+        let blurb: String = { switch k { case .eyes: "Seven short exercises with moving eyes to follow."; case .scalp: "Eight gentle steps you can do sitting on your bed."; case .guasha: "Eight steps of lifting strokes for face and neck." } }()
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
                 Image(systemName: k.symbol).font(.system(size: 24, weight: .semibold)).foregroundStyle(Theme.red)

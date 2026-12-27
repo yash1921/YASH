@@ -2,12 +2,12 @@ import Foundation
 
 /// The daily care sessions (eye exercises, scalp massage) and the days each was finished, for streaks.
 enum CareKind: String, CaseIterable, Identifiable {
-    case eyes, scalp
+    case eyes, scalp, guasha
     var id: String { rawValue }
-    var title: String { self == .eyes ? "Eye exercises" : "Scalp massage" }
-    var symbol: String { self == .eyes ? "eye" : "hand.raised.fingers.spread.fill" }
+    var title: String { switch self { case .eyes: "Eye exercises"; case .scalp: "Scalp massage"; case .guasha: "Gua sha" } }
+    var symbol: String { switch self { case .eyes: "eye"; case .scalp: "hand.raised.fingers.spread.fill"; case .guasha: "face.smiling" } }
     var minutes: Int { 5 }
-    var done: String { self == .eyes ? "Eyes refreshed" : "Scalp care done" }
+    var done: String { switch self { case .eyes: "Eyes refreshed"; case .scalp: "Scalp care done"; case .guasha: "Glow session done" } }
 }
 
 enum CareLog {

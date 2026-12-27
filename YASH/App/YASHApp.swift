@@ -39,6 +39,9 @@ struct YASHApp: App {
                 if ProcessInfo.processInfo.arguments.contains("-debug-scalp") {
                     ScalpMassageView(onDone: {}, startStep: Self.debugInt("-debug-scalp-step") ?? -1).zIndex(3)
                 }
+                if ProcessInfo.processInfo.arguments.contains("-debug-guasha") {
+                    GuaShaView(onDone: {}, startStep: Self.debugInt("-debug-guasha-step") ?? -1).zIndex(3)
+                }
                 if ProcessInfo.processInfo.arguments.contains("-debug-reward") { RewardView(kind: .scalp, onDone: {}).zIndex(3).onAppear { Self.seedCare() } }
                 if ProcessInfo.processInfo.arguments.contains("-debug-widget") { WidgetPreviewDebug().zIndex(3) }
                 #endif

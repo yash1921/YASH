@@ -27,7 +27,7 @@ Screenshots use sample data.
 - **Eye exercises** (about 5 minutes) with moving illustrations to follow, shown after the landing page in the morning and at night.
 - **Habit summary and order**: "2 of 9 done today" on the Good and Bad tabs, and drag habits into your own sequence.
 - **Evening check** at 9:30 pm: an alert naming any habit you forgot to tick (can be turned off).
-- **Care**: a water tracker (tap to add glasses, with a daily goal), scalp massage, and the eye exercises, each with a streak and a reward screen when you finish.
+- **Care**: a water tracker (tap to add glasses, with a daily goal), gua sha, scalp massage, and the eye exercises, each with a streak and a reward screen when you finish.
 - **Home-screen widget**: streak, what to do right now, and a nudge when you haven't opened the app.
 - **Morning ritual** after the splash: five editable steps, with a quick sun button anywhere.
 - **Ambience**: snow, rain, heat or fireflies behind the app, or off.
